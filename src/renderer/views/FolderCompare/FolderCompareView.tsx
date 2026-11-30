@@ -73,6 +73,9 @@ export const FolderCompareView: React.FC<FolderCompareViewProps> = ({
   dynamicFileStatusMap,
   dynamicFileMetaMap,
 }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   // Options state
   const [options, setOptions] = useState<FolderComparisonOptions>({
     ignorePatterns: ['.git', 'node_modules', '.DS_Store', '*.log', 'dist'],
@@ -300,8 +303,59 @@ export const FolderCompareView: React.FC<FolderCompareViewProps> = ({
         prevFoldersRef.current = { left: leftFolder, right: rightFolder };
         handleStartCompare();
       }
+    } else if (!leftFolder && !rightFolder) {
+      prevFoldersRef.current = { left: '', right: '' };
+      setResult(null);
+      setScanError(null);
+      setSelectedEntry(null);
+      setSelectedLeftFile(null);
+      setSelectedRightFile(null);
+      setExpandedFolders(new Set());
     }
   }, [leftFolder, rightFolder]);
+
+  // Global menu / keyboard events when FolderCompareView is visible
+  useEffect(() => {
+    const isVisible = () => Boolean(rootRef.current && rootRef.current.offsetParent !== null);
+
+    const onRefresh = () => {
+      if (!isVisible()) return;
+      handleStartCompare();
+    };
+    const onSwap = () => {
+      if (!isVisible()) return;
+      handleSwap();
+    };
+    const onCopyL2R = () => {
+      if (!isVisible() || !selectedEntry || !selectedEntry.left.exists) return;
+      handleCopyLeftToRight(selectedEntry);
+    };
+    const onCopyR2L = () => {
+      if (!isVisible() || !selectedEntry || !selectedEntry.right.exists) return;
+      handleCopyRightToLeft(selectedEntry);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isVisible()) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+
+    window.addEventListener('mdiff:refresh', onRefresh);
+    window.addEventListener('mdiff:swap-sides', onSwap);
+    window.addEventListener('mdiff:copy-l2r', onCopyL2R);
+    window.addEventListener('mdiff:copy-r2l', onCopyR2L);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mdiff:refresh', onRefresh);
+      window.removeEventListener('mdiff:swap-sides', onSwap);
+      window.removeEventListener('mdiff:copy-l2r', onCopyL2R);
+      window.removeEventListener('mdiff:copy-r2l', onCopyR2L);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [leftFolder, rightFolder, selectedEntry, options]);
 
   // Live reactive difference updates: When a file is modified/saved or synchronized, update node in-place
   useEffect(() => {
@@ -1178,7 +1232,7 @@ export const FolderCompareView: React.FC<FolderCompareViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white dark:bg-black text-neutral-900 dark:text-neutral-100 overflow-hidden font-sans">
+    <div ref={rootRef} className="flex-1 flex flex-col h-full bg-white dark:bg-black text-neutral-900 dark:text-neutral-100 overflow-hidden font-sans">
       {/* Web Limitation Notice Banner */}
       {isWeb && (
         <div className="bg-amber-500/10 border-b border-amber-500/30 px-3 py-2 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200 flex-shrink-0">
@@ -1471,6 +1525,7 @@ export const FolderCompareView: React.FC<FolderCompareViewProps> = ({
           <div className="flex items-center bg-white dark:bg-black border border-neutral-300 dark:border-neutral-800 rounded px-2 py-0.5 w-44">
             <Search className="w-3 h-3 text-neutral-400 mr-1.5 flex-shrink-0" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

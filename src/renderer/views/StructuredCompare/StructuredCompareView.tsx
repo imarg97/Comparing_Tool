@@ -2404,6 +2404,13 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         return;
       }
 
+      // Refresh / Compare: F5 or Ctrl+R
+      if (e.key === 'F5' || (isCtrlOrCmd && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'r')) {
+        e.preventDefault();
+        loadFiles();
+        return;
+      }
+
       // Beyond Compare Transfer Shortcuts: Alt+Right (L2R), Alt+Left (R2L)
       if (e.altKey && e.key === 'ArrowRight') {
         e.preventDefault();
@@ -2416,12 +2423,12 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         return;
       }
 
-      // Find: Ctrl+F / Cmd+F
-      if (isCtrlOrCmd && e.key.toLowerCase() === 'f') {
+      // Find: Ctrl+F / Cmd+F (let Monaco handle natively when editor already has focus to prevent double-trigger)
+      if (isCtrlOrCmd && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f') {
         if (!diffEditorRef.current) return;
+        if (hasEditorFocus) return;
         e.preventDefault();
-        const targetSide = origEditor?.hasTextFocus() ? 'left' : modEditor?.hasTextFocus() ? 'right' : activeFocusSide;
-        const targetEditor = targetSide === 'left' ? origEditor : modEditor;
+        const targetEditor = activeFocusSide === 'left' ? origEditor : modEditor;
         targetEditor?.focus();
         targetEditor?.getAction('actions.find')?.run();
         return;
@@ -2524,6 +2531,31 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [activeFocusSide, lastModifiedSide, handleSaveLeft, handleSaveRight, handleCopyL2R, handleCopyR2L]);
+
+  // Listen to global mdiff menu/shortcut commands
+  useEffect(() => {
+    const onRefresh = () => loadFiles();
+    const onNextDiff = () => handleNextDiff();
+    const onPrevDiff = () => handlePrevDiff();
+    const onCopyL2R = () => handleCopyL2R();
+    const onCopyR2L = () => handleCopyR2L();
+    const onSwap = () => handleSwap();
+
+    window.addEventListener('mdiff:refresh', onRefresh);
+    window.addEventListener('mdiff:next-diff', onNextDiff);
+    window.addEventListener('mdiff:prev-diff', onPrevDiff);
+    window.addEventListener('mdiff:copy-l2r', onCopyL2R);
+    window.addEventListener('mdiff:copy-r2l', onCopyR2L);
+    window.addEventListener('mdiff:swap-sides', onSwap);
+    return () => {
+      window.removeEventListener('mdiff:refresh', onRefresh);
+      window.removeEventListener('mdiff:next-diff', onNextDiff);
+      window.removeEventListener('mdiff:prev-diff', onPrevDiff);
+      window.removeEventListener('mdiff:copy-l2r', onCopyL2R);
+      window.removeEventListener('mdiff:copy-r2l', onCopyR2L);
+      window.removeEventListener('mdiff:swap-sides', onSwap);
+    };
+  }, [leftPath, rightPath, handleCopyL2R, handleCopyR2L]);
 
   const editorLanguage = format === 'xml' ? 'xml' : format === 'json' ? 'json' : 'yaml';
   const leftMeta = formatFileMetadata(leftData, leftPath, format);

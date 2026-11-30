@@ -219,6 +219,7 @@ export interface DiffxPreloadAPI {
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
   isBrowser?: boolean;
+  onMenuCommand?: (callback: (channel: string) => void) => () => void;
 }
 
 declare global {

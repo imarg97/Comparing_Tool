@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
               mDiff
             </span>
             <span className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-              v8.0.0
+              v8.0.1
             </span>
             <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-normal">
               • {tabLabels[activeTab]}
@@ -215,12 +215,12 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="text-[10px] opacity-60 font-mono">Ctrl+4</span>
                 </button>
                 <button
-                  onClick={() => handleAction(() => window.location.reload())}
+                  onClick={() => handleAction(() => window.dispatchEvent(new CustomEvent('mdiff:refresh')))}
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
                 >
                   <span className="flex items-center space-x-2">
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reload Session</span>
+                    <span>Refresh Comparison</span>
                   </span>
                   <span className="text-[10px] opacity-60 font-mono">Ctrl+R</span>
                 </button>
@@ -288,8 +288,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() =>
                     handleAction(() => {
-                      const btn = document.querySelector('[data-action="copy-l2r"]') as HTMLElement;
-                      if (btn) btn.click();
+                      window.dispatchEvent(new CustomEvent('mdiff:copy-l2r'));
                     })
                   }
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
@@ -303,8 +302,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() =>
                     handleAction(() => {
-                      const btn = document.querySelector('[data-action="copy-r2l"]') as HTMLElement;
-                      if (btn) btn.click();
+                      window.dispatchEvent(new CustomEvent('mdiff:copy-r2l'));
                     })
                   }
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
@@ -319,8 +317,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() =>
                     handleAction(() => {
-                      const btn = document.querySelector('[data-action="swap"]') as HTMLElement;
-                      if (btn) btn.click();
+                      window.dispatchEvent(new CustomEvent('mdiff:swap-sides'));
                     })
                   }
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
@@ -347,8 +344,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() =>
                     handleAction(() => {
-                      const btn = document.querySelector('[data-action="next-diff"]') as HTMLElement;
-                      if (btn) btn.click();
+                      window.dispatchEvent(new CustomEvent('mdiff:next-diff'));
                     })
                   }
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
@@ -362,8 +358,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() =>
                     handleAction(() => {
-                      const btn = document.querySelector('[data-action="prev-diff"]') as HTMLElement;
-                      if (btn) btn.click();
+                      window.dispatchEvent(new CustomEvent('mdiff:prev-diff'));
                     })
                   }
                   className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
@@ -523,7 +518,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
                 <div className="px-3 py-1.5 text-[11px] text-neutral-500">
-                  mDiff Comparison Suite v8.0.0<br />
+                  mDiff Comparison Suite v8.0.1<br />
                   Mavenir Internal Release • Developed by im_arg
                 </div>
               </div>

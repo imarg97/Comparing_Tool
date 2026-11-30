@@ -106,6 +106,27 @@ const api = {
 
   getAppVersion: () => ipcRenderer.invoke('app:version'),
   getPlatform: () => ipcRenderer.invoke('app:platform'),
+
+  onMenuCommand: (callback) => {
+    const channels = [
+      'menu:new-comparison',
+      'menu:refresh',
+      'menu:swap-sides',
+      'menu:next-diff',
+      'menu:prev-diff',
+      'menu:copy-l2r',
+      'menu:copy-r2l',
+      'menu:shortcuts',
+    ];
+    const listeners = channels.map((ch) => {
+      const fn = () => callback(ch);
+      ipcRenderer.on(ch, fn);
+      return [ch, fn];
+    });
+    return () => {
+      listeners.forEach(([ch, fn]) => ipcRenderer.removeListener(ch, fn));
+    };
+  },
 };
 
 contextBridge.exposeInMainWorld('diffxAPI', api);

@@ -493,12 +493,54 @@ export const App: React.FC = () => {
         } else if (e.key === '5') {
           e.preventDefault();
           setActiveTab('settings');
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('mdiff:refresh'));
+        } else if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          handleNewSession();
         }
+      }
+      if (e.key === 'F5') {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('mdiff:refresh'));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const unsubscribeMenu = window.diffxAPI?.onMenuCommand?.((channel) => {
+      switch (channel) {
+        case 'menu:new-comparison':
+          handleNewSession();
+          break;
+        case 'menu:refresh':
+          window.dispatchEvent(new CustomEvent('mdiff:refresh'));
+          break;
+        case 'menu:swap-sides':
+          window.dispatchEvent(new CustomEvent('mdiff:swap-sides'));
+          break;
+        case 'menu:next-diff':
+          window.dispatchEvent(new CustomEvent('mdiff:next-diff'));
+          break;
+        case 'menu:prev-diff':
+          window.dispatchEvent(new CustomEvent('mdiff:prev-diff'));
+          break;
+        case 'menu:copy-l2r':
+          window.dispatchEvent(new CustomEvent('mdiff:copy-l2r'));
+          break;
+        case 'menu:copy-r2l':
+          window.dispatchEvent(new CustomEvent('mdiff:copy-r2l'));
+          break;
+        case 'menu:shortcuts':
+          setShortcutsOpen((prev) => !prev);
+          break;
+      }
+    });
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unsubscribeMenu?.();
+    };
   }, [isWeb]);
 
   return (
