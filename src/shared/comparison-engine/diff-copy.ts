@@ -1428,23 +1428,38 @@ export function executeVisualRangeCopy(
 
   const targetAnchor = targetLinesCovered.length > 0 ? Math.min(...targetLinesCovered) : insertAfter;
 
-  // Synchronously resolve diff chunks in Monaco's reactive observable model
+  // Synchronously resolve diff chunks in Monaco's reactive observable model ONLY when the full chunk is copied.
+  // When copying a partial subset of lines (e.g. 1 line out of a 5-line diff block), leave the diff mapping
+  // intact so the remaining lines do not flash identical and snap back.
   const matchedChunk = selectedRows.find((r) => r.chunk)?.chunk;
-  if (diffEditor) {
-    synchronouslyResolveDiffChunkInMonaco(
-      diffEditor,
-      matchedChunk,
-      targetAnchor,
-      fromSide === 'right'
-    );
-  }
+  const chunkOrigCount =
+    matchedChunk && matchedChunk.originalEnd >= matchedChunk.originalStart && matchedChunk.originalStart > 0
+      ? matchedChunk.originalEnd - matchedChunk.originalStart + 1
+      : 0;
+  const chunkModCount =
+    matchedChunk && matchedChunk.modifiedEnd >= matchedChunk.modifiedStart && matchedChunk.modifiedStart > 0
+      ? matchedChunk.modifiedEnd - matchedChunk.modifiedStart + 1
+      : 0;
+  const chunkTotalRows = Math.max(chunkOrigCount, chunkModCount);
+  const isPartialChunkCopy = Boolean(matchedChunk && chunkTotalRows > 1 && selectedRows.length < chunkTotalRows);
 
-  // Collapse target and source viewzones synchronously before applying edits to guarantee zero visual jump
-  if (targetEditor) {
-    collapseEditorGapViewZones(targetEditor, targetAnchor);
-  }
-  if (sourceEditor) {
-    collapseEditorGapViewZones(sourceEditor, sourceAnchor);
+  if (!isPartialChunkCopy) {
+    if (diffEditor) {
+      synchronouslyResolveDiffChunkInMonaco(
+        diffEditor,
+        matchedChunk,
+        targetAnchor,
+        fromSide === 'right'
+      );
+    }
+
+    // Collapse target and source viewzones synchronously before applying edits to guarantee zero visual jump
+    if (targetEditor) {
+      collapseEditorGapViewZones(targetEditor, targetAnchor);
+    }
+    if (sourceEditor) {
+      collapseEditorGapViewZones(sourceEditor, sourceAnchor);
+    }
   }
 
   // Branch A: Target has existing lines covered by this visual row selection

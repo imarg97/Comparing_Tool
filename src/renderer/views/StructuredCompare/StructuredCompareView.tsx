@@ -1808,6 +1808,8 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         if (directChunk || isSelectionClick) {
           if (directChunk) setActiveDiffChunk(directChunk);
           if (isGlyphArrowClick) {
+            e.event?.preventDefault?.();
+            e.event?.stopPropagation?.();
             clearGapTargetDecorations();
             const targetSel = (isSelectionClick && sel && sel.startLine !== sel.endLine)
               ? sel
@@ -1825,12 +1827,6 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
             const selChunk = findChunkAtLine(chunksRef.current, targetSel.startLine, 'left');
             const validChunk = selChunk || directChunk;
-
-            collapseEditorGapViewZones(
-              modEditor,
-              validChunk ? validChunk.modifiedStart : mapLineNumber(chunksRef.current, targetSel.startLine, 'left')
-            );
-            collapseEditorGapViewZones(origEditor, targetSel.startLine);
 
             executeSelectedLinesCopyL2R(
               origEditor.getModel(),
@@ -1899,6 +1895,8 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         if (directChunk || isSelectionClick) {
           if (directChunk) setActiveDiffChunk(directChunk);
           if (isGlyphArrowClick) {
+            e.event?.preventDefault?.();
+            e.event?.stopPropagation?.();
             clearGapTargetDecorations();
             const targetSel = (isSelectionClick && sel && sel.startLine !== sel.endLine)
               ? sel
@@ -1916,12 +1914,6 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
             const selChunk = findChunkAtLine(chunksRef.current, targetSel.startLine, 'right');
             const validChunk = selChunk || directChunk;
-
-            collapseEditorGapViewZones(
-              origEditor,
-              validChunk ? validChunk.originalStart : mapLineNumber(chunksRef.current, targetSel.startLine, 'right')
-            );
-            collapseEditorGapViewZones(modEditor, targetSel.startLine);
 
             executeSelectedLinesCopyR2L(
               origEditor.getModel(),

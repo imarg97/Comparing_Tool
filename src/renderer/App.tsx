@@ -331,15 +331,15 @@ export const App: React.FC = () => {
         if (nextActive) {
           setActiveTabId(nextActive.id);
           setActiveTab(nextActive.type);
-          if (nextActive.type === 'text') {
-            setTextLeftPath(nextActive.leftPath || '');
-            setTextRightPath(nextActive.rightPath || '');
-          } else if (nextActive.type === 'structured') {
-            setStructuredLeftPath(nextActive.leftPath || '');
-            setStructuredRightPath(nextActive.rightPath || '');
-          } else if (nextActive.type === 'folder') {
-            setFolderLeftPath(nextActive.leftPath || '');
-            setFolderRightPath(nextActive.rightPath || '');
+          if (nextActive.type === 'text' && nextActive.leftPath && nextActive.rightPath) {
+            setTextLeftPath(nextActive.leftPath);
+            setTextRightPath(nextActive.rightPath);
+          } else if (nextActive.type === 'structured' && nextActive.leftPath && nextActive.rightPath) {
+            setStructuredLeftPath(nextActive.leftPath);
+            setStructuredRightPath(nextActive.rightPath);
+          } else if (nextActive.type === 'folder' && nextActive.leftPath && nextActive.rightPath) {
+            setFolderLeftPath(nextActive.leftPath);
+            setFolderRightPath(nextActive.rightPath);
           }
         }
       }
