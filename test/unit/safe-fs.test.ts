@@ -59,6 +59,22 @@ describe('Safe Filesystem Operations', () => {
     }
   });
 
+  it('safely saves over a read-only target file without EPERM', async () => {
+    const targetFile = path.join(tempTestDir, 'readonly_values.yaml');
+    await fs.promises.writeFile(targetFile, 'endpoint: 1000\n');
+    await fs.promises.chmod(targetFile, 0o444);
+
+    const saveRes = await saveSafeFile({
+      filePath: targetFile,
+      content: 'endpoint: 1164\n',
+      createBackup: false,
+    });
+
+    expect(saveRes.success).toBe(true);
+    const updatedContent = await fs.promises.readFile(targetFile, 'utf-8');
+    expect(updatedContent).toBe('endpoint: 1164\n');
+  });
+
   it('rejects save requests with path traversal sequences', async () => {
     const saveRes = await saveSafeFile({
       filePath: 'sub/../../forbidden.txt',

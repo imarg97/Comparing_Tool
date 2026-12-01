@@ -159,6 +159,30 @@ export async function readSafeFile(
   };
 }
 
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isTransientWindowsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | null)?.code;
+  return code === 'EPERM' || code === 'EACCES' || code === 'EBUSY';
+}
+
+/**
+ * Clears Windows Read-Only attribute (mode 0o444) on an existing target file if present.
+ */
+async function ensureWritable(targetPath: string): Promise<void> {
+  try {
+    if (!fs.existsSync(targetPath)) return;
+    const stat = await fs.promises.stat(targetPath);
+    if ((stat.mode & 0o200) === 0) {
+      await fs.promises.chmod(targetPath, stat.mode | 0o222);
+    }
+  } catch {
+    // Best-effort; ignore if unsupported
+  }
+}
+
 export async function saveSafeFile(request: SaveRequest): Promise<SaveResult> {
   if (!request || typeof request.filePath !== 'string' || !request.filePath) {
     return {
@@ -227,13 +251,48 @@ export async function saveSafeFile(request: SaveRequest): Promise<SaveResult> {
 
   try {
     await fs.promises.writeFile(tempFile, request.content, 'utf-8');
-    try {
-      await fs.promises.rename(tempFile, targetPath);
-    } catch {
-      // Windows fallback: if atomic rename fails on existing target file, copy and unlink temp
-      await fs.promises.copyFile(tempFile, targetPath);
-      await fs.promises.unlink(tempFile);
+    await ensureWritable(targetPath);
+
+    let replaced = false;
+    let lastErr: unknown;
+    const delays = [0, 50, 150];
+
+    for (const delay of delays) {
+      if (delay > 0) {
+        await sleepMs(delay);
+        await ensureWritable(targetPath);
+      }
+      try {
+        await fs.promises.rename(tempFile, targetPath);
+        replaced = true;
+        break;
+      } catch (renameErr) {
+        lastErr = renameErr;
+        try {
+          await fs.promises.copyFile(tempFile, targetPath);
+          await fs.promises.unlink(tempFile).catch(() => {});
+          replaced = true;
+          break;
+        } catch (copyErr) {
+          lastErr = copyErr;
+          if (!isTransientWindowsError(copyErr)) {
+            break;
+          }
+        }
+      }
     }
+
+    // Final fallback on Windows EPERM/EACCES/EBUSY (e.g. AV/OneDrive/filter driver blocking CopyFileW overwrite)
+    if (!replaced) {
+      if (isTransientWindowsError(lastErr)) {
+        await ensureWritable(targetPath);
+        await fs.promises.writeFile(targetPath, request.content, 'utf-8');
+        await fs.promises.unlink(tempFile).catch(() => {});
+      } else {
+        throw lastErr;
+      }
+    }
+
     const stat = await fs.promises.stat(targetPath);
 
     return {
@@ -356,7 +415,20 @@ export async function copySafeFile(request: CopyRequest): Promise<CopyResult> {
 
   try {
     await fs.promises.mkdir(path.dirname(dest), { recursive: true });
-    await fs.promises.copyFile(src, dest);
+    if (destExists) {
+      await ensureWritable(dest);
+    }
+    try {
+      await fs.promises.copyFile(src, dest);
+    } catch (err) {
+      if (isTransientWindowsError(err)) {
+        await sleepMs(100);
+        await ensureWritable(dest);
+        await fs.promises.copyFile(src, dest);
+      } else {
+        throw err;
+      }
+    }
 
     return {
       success: true,
@@ -421,10 +493,23 @@ export async function deleteSafeFile(request: DeleteRequest): Promise<DeleteResu
 
   try {
     const stat = await fs.promises.stat(resolved);
-    if (stat.isDirectory()) {
-      await fs.promises.rm(resolved, { recursive: true, force: true });
-    } else {
-      await fs.promises.unlink(resolved);
+    const performDelete = async () => {
+      if (stat.isDirectory()) {
+        await fs.promises.rm(resolved, { recursive: true, force: true });
+      } else {
+        await fs.promises.unlink(resolved);
+      }
+    };
+    try {
+      await performDelete();
+    } catch (err) {
+      if (isTransientWindowsError(err)) {
+        await ensureWritable(resolved);
+        await sleepMs(80);
+        await performDelete();
+      } else {
+        throw err;
+      }
     }
 
     return {
@@ -484,7 +569,17 @@ export async function renameSafeFile(request: RenameRequest): Promise<RenameResu
   }
 
   try {
-    await fs.promises.rename(resolvedOld, resolvedNew);
+    try {
+      await fs.promises.rename(resolvedOld, resolvedNew);
+    } catch (err) {
+      if (isTransientWindowsError(err)) {
+        await ensureWritable(resolvedOld);
+        await sleepMs(80);
+        await fs.promises.rename(resolvedOld, resolvedNew);
+      } else {
+        throw err;
+      }
+    }
     return {
       success: true,
       oldPath: resolvedOld,

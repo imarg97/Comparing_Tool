@@ -2313,44 +2313,58 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
   // Safe Save Operations (Direct save without modal popups - Beyond Compare style)
   const handleSaveLeft = async () => {
     if (!leftPath) return;
+    setLoadError(null);
     const content = diffEditorRef.current?.getOriginalEditor()?.getValue() ?? leftContentRef.current;
     if (window.diffxAPI) {
-      const res = await window.diffxAPI.saveFile({
-        filePath: leftPath,
-        content,
-        createBackup: false,
-      });
-      if (res.success) {
-        setLeftDirty(false);
-        leftContentRef.current = content;
-        if (leftData) {
-          setLeftData({ ...leftData, content });
+      try {
+        const res = await window.diffxAPI.saveFile({
+          filePath: leftPath,
+          content,
+          createBackup: false,
+        });
+        if (res.success) {
+          setLeftDirty(false);
+          leftContentRef.current = content;
+          rawLeftContentRef.current = content;
+          if (leftData) {
+            setLeftData({ ...leftData, content });
+          }
+          onUpdateStatus(`Saved left file: ${leftPath.split(/[/\\]/).pop()}`);
+        } else {
+          setLoadError(`Save failed: ${res.error}`);
         }
-        onUpdateStatus(`Saved left file: ${leftPath.split(/[/\\]/).pop()}`);
-      } else {
-        setLoadError(`Save failed: ${res.error}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setLoadError(`Save failed: ${msg}`);
       }
     }
   };
 
   const handleSaveRight = async () => {
     if (!rightPath) return;
+    setLoadError(null);
     const content = diffEditorRef.current?.getModifiedEditor()?.getValue() ?? rightContentRef.current;
     if (window.diffxAPI) {
-      const res = await window.diffxAPI.saveFile({
-        filePath: rightPath,
-        content,
-        createBackup: false,
-      });
-      if (res.success) {
-        setRightDirty(false);
-        rightContentRef.current = content;
-        if (rightData) {
-          setRightData({ ...rightData, content });
+      try {
+        const res = await window.diffxAPI.saveFile({
+          filePath: rightPath,
+          content,
+          createBackup: false,
+        });
+        if (res.success) {
+          setRightDirty(false);
+          rightContentRef.current = content;
+          rawRightContentRef.current = content;
+          if (rightData) {
+            setRightData({ ...rightData, content });
+          }
+          onUpdateStatus(`Saved right file: ${rightPath.split(/[/\\]/).pop()}`);
+        } else {
+          setLoadError(`Save failed: ${res.error}`);
         }
-        onUpdateStatus(`Saved right file: ${rightPath.split(/[/\\]/).pop()}`);
-      } else {
-        setLoadError(`Save failed: ${res.error}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setLoadError(`Save failed: ${msg}`);
       }
     }
   };

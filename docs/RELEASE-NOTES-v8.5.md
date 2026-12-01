@@ -29,6 +29,10 @@
 - **Auto-Structure / Pretty Print**: Intelligently detects and formats **XML**, **JSON**, **YAML**, **HTML**, and **SQL files with embedded XML/JSON literals** (e.g. `Normalization_Changes_*.sql`) with a live language badge in the toolbar.
 - **Streamlined Distribution**: Removed redundant `mDiff-v8.0_Tool.zip` duplicate archive; `mDiff-windows-x64.zip` serves as the canonical portable Windows x64 package alongside `mDiff-Setup-8.5.0.exe`.
 
+### E. Resilient Windows File Saving & Permission Lock Recovery (`EPERM` / Post-Sleep Fix)
+- **Read-Only & `EPERM` Save Protection**: Hardened `saveSafeFile`, `copySafeFile`, `deleteSafeFile`, and `renameSafeFile` in `safe-fs.ts` to automatically clear Windows Read-Only attributes (`0o444`), retry transient `EPERM` / `EACCES` / `EBUSY` locks (such as post-sleep Windows Defender or Search Indexer handle locks) with backoff, and fall back to direct in-place write if `CopyFileW` overwrite is blocked.
+- **UI Save State & Error Sync**: Saving left or right files in Text Compare and Config & XML Compare now clears any previous save error banner, updates raw content refs (`rawLeftContentRef` / `rawRightContentRef`) so toggling Auto-Structure preserves saved edits, and wraps IPC save calls cleanly.
+
 ---
 
 ## 2. Release Artifacts & Distribution Packages (`v8.5.0`)

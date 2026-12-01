@@ -2317,52 +2317,66 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
   // Safe Save Operations (Direct save without modal popups - Beyond Compare style)
   const handleSaveLeft = async () => {
     if (!leftPath) return;
+    setDiffError(null);
     const content = diffEditorRef.current?.getOriginalEditor()?.getValue() ?? leftContentRef.current;
     if (window.diffxAPI) {
-      const res = await window.diffxAPI.saveFile({
-        filePath: leftPath,
-        content,
-        createBackup: false,
-      });
-      if (res.success) {
-        const now = Date.now();
-        setLeftDirty(false);
-        leftContentRef.current = content;
-        if (leftData) {
-          setLeftData({ ...leftData, content, mtime: now });
+      try {
+        const res = await window.diffxAPI.saveFile({
+          filePath: leftPath,
+          content,
+          createBackup: false,
+        });
+        if (res.success) {
+          const now = Date.now();
+          setLeftDirty(false);
+          leftContentRef.current = content;
+          rawLeftContentRef.current = content;
+          if (leftData) {
+            setLeftData({ ...leftData, content, mtime: now });
+          }
+          const rightVal = diffEditorRef.current?.getModifiedEditor()?.getValue() ?? rightContentRef.current;
+          const isIdentical = content === rightVal;
+          onFileStatusChange?.(leftPath, rightPath, isIdentical, { side: 'left', mtime: now });
+          onUpdateStatus(`Saved left file: ${leftPath.split(/[/\\]/).pop()}`);
+        } else {
+          setDiffError(`Save failed: ${res.error}`);
         }
-        const rightVal = diffEditorRef.current?.getModifiedEditor()?.getValue() ?? rightContentRef.current;
-        const isIdentical = content === rightVal;
-        onFileStatusChange?.(leftPath, rightPath, isIdentical, { side: 'left', mtime: now });
-        onUpdateStatus(`Saved left file: ${leftPath.split(/[/\\]/).pop()}`);
-      } else {
-        setDiffError(`Save failed: ${res.error}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setDiffError(`Save failed: ${msg}`);
       }
     }
   };
 
   const handleSaveRight = async () => {
     if (!rightPath) return;
+    setDiffError(null);
     const content = diffEditorRef.current?.getModifiedEditor()?.getValue() ?? rightContentRef.current;
     if (window.diffxAPI) {
-      const res = await window.diffxAPI.saveFile({
-        filePath: rightPath,
-        content,
-        createBackup: false,
-      });
-      if (res.success) {
-        const now = Date.now();
-        setRightDirty(false);
-        rightContentRef.current = content;
-        if (rightData) {
-          setRightData({ ...rightData, content, mtime: now });
+      try {
+        const res = await window.diffxAPI.saveFile({
+          filePath: rightPath,
+          content,
+          createBackup: false,
+        });
+        if (res.success) {
+          const now = Date.now();
+          setRightDirty(false);
+          rightContentRef.current = content;
+          rawRightContentRef.current = content;
+          if (rightData) {
+            setRightData({ ...rightData, content, mtime: now });
+          }
+          const leftVal = diffEditorRef.current?.getOriginalEditor()?.getValue() ?? leftContentRef.current;
+          const isIdentical = content === leftVal;
+          onFileStatusChange?.(leftPath, rightPath, isIdentical, { side: 'right', mtime: now });
+          onUpdateStatus(`Saved right file: ${rightPath.split(/[/\\]/).pop()}`);
+        } else {
+          setDiffError(`Save failed: ${res.error}`);
         }
-        const leftVal = diffEditorRef.current?.getOriginalEditor()?.getValue() ?? leftContentRef.current;
-        const isIdentical = content === leftVal;
-        onFileStatusChange?.(leftPath, rightPath, isIdentical, { side: 'right', mtime: now });
-        onUpdateStatus(`Saved right file: ${rightPath.split(/[/\\]/).pop()}`);
-      } else {
-        setDiffError(`Save failed: ${res.error}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setDiffError(`Save failed: ${msg}`);
       }
     }
   };
