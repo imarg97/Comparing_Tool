@@ -550,8 +550,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       // Unified single arrow with connecting guide bracket in Right margin
       if (chunk.modifiedEnd === 0 && chunk.originalStart > 0 && modMargin) {
         const topPx = origEditor.getTopForLineNumber(chunk.originalStart);
+        const bottomPx = origEditor.getTopForLineNumber(chunk.originalEnd + 1);
         const numRows = Math.max(1, chunk.originalEnd - chunk.originalStart + 1);
-        const totalHeight = numRows * rowHeight;
+        const totalHeight = bottomPx > topPx ? bottomPx - topPx : numRows * rowHeight;
         const arrowKey = `mod-gap-${chunk.id || chunk.originalStart}`;
         activeKeys.add(arrowKey);
 
@@ -599,8 +600,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       // Unified single arrow with connecting guide bracket in Left margin
       if (chunk.originalEnd === 0 && chunk.modifiedStart > 0 && origMargin) {
         const topPx = modEditor.getTopForLineNumber(chunk.modifiedStart);
+        const bottomPx = modEditor.getTopForLineNumber(chunk.modifiedEnd + 1);
         const numRows = Math.max(1, chunk.modifiedEnd - chunk.modifiedStart + 1);
-        const totalHeight = numRows * rowHeight;
+        const totalHeight = bottomPx > topPx ? bottomPx - topPx : numRows * rowHeight;
         const arrowKey = `orig-gap-${chunk.id || chunk.modifiedStart}`;
         activeKeys.add(arrowKey);
 
@@ -956,6 +958,18 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
 
         origEditor.setHiddenAreas(leftHidden);
         modEditor.setHiddenAreas(rightHidden);
+
+        // Collapse diff alignment gap view-zones so identical lines align 1:1 without gray hatched gaps
+        [origEditor, modEditor].forEach((ed) => {
+          const vzPart = ed?._view?.viewZones || ed?._viewZones;
+          if (vzPart && vzPart._zones) {
+            for (const k of Object.keys(vzPart._zones)) {
+              const z = vzPart._zones[k];
+              if (z) z.heightInPx = 0;
+            }
+            ed.layout?.();
+          }
+        });
       }
     } catch {
       // non-fatal
@@ -3221,7 +3235,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 maxComputationTime: 3000, // Bounded 3s advanced diff computation for fast + accurate alignment on large XML/config files
                 diffAlgorithm: 'advanced',
                 experimental: { showMoves: false },
-                hideUnchangedRegions: { enabled: false },
+                hideUnchangedRegions: activeFilter === 'diffs'
+                  ? { enabled: true, contextLineCount: 0, minimumLineCount: 1, revealLineCount: 5 }
+                  : { enabled: false },
               } as any}
             />
           )}

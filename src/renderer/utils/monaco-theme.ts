@@ -4,9 +4,9 @@
  */
 
 export const BEYOND_COMPARE_FONT_FAMILY =
-  "'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace";
+  "Consolas, 'Courier New', 'Lucida Console', monospace";
 
-export const BEYOND_COMPARE_FONT_SIZE = 13;
+export const BEYOND_COMPARE_FONT_SIZE = 14;
 export const BEYOND_COMPARE_LINE_HEIGHT = 20;
 export const BEYOND_COMPARE_FONT_WEIGHT = '400';
 
