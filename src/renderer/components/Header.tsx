@@ -149,8 +149,11 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-bold text-[11px] tracking-tight text-neutral-900 dark:text-neutral-100">
               mDiff
             </span>
-            <span className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-              v10.0.0
+            <span
+              title={`mDiff v10.0.0 • Build ${typeof __MDIFF_BUILD_STAMP__ !== 'undefined' ? __MDIFF_BUILD_STAMP__ : 'dev'}`}
+              className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30"
+            >
+              v10.0.0 • {typeof __MDIFF_BUILD_STAMP__ !== 'undefined' ? __MDIFF_BUILD_STAMP__.slice(5) : 'dev'}
             </span>
             <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-normal">
               • {tabLabels[activeTab]}
@@ -543,7 +546,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
                 <div className="px-3 py-1.5 text-[11px] text-neutral-500">
-                  mDiff Comparison Suite v10.0.0<br />
+                  mDiff Comparison Suite v10.0.0 ({typeof __MDIFF_BUILD_STAMP__ !== 'undefined' ? __MDIFF_BUILD_STAMP__ : 'dev'})<br />
                   Mavenir Internal Release • Developed by im_arg
                 </div>
               </div>
