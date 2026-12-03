@@ -26,7 +26,6 @@ import {
   executeSelectedLinesCopyR2L,
   collapseEditorGapViewZones,
   ChunkCopyRange,
-  computeUnchangedRanges,
   computeDiffRanges,
   mapLineNumber,
   getAlignedLineNumbers,
@@ -592,7 +591,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.height = `${totalHeight}px`;
         chunkEl.style.right = '2px';
         chunkEl.style.left = 'auto';
-        chunkEl.style.width = '16px';
+        chunkEl.style.width = '22px';
         chunkEl.style.display = 'block';
       }
 
@@ -641,7 +640,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.height = `${totalHeight}px`;
         chunkEl.style.right = '2px';
         chunkEl.style.left = 'auto';
-        chunkEl.style.width = '16px';
+        chunkEl.style.width = '22px';
         chunkEl.style.display = 'block';
       }
     });
@@ -931,26 +930,27 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       const origEditor = diffEditorRef.current.getOriginalEditor();
       const modEditor = diffEditorRef.current.getModifiedEditor();
 
-      // Disable Monaco's incomplete built-in hideUnchangedRegions in favor of deterministic Beyond Compare setHiddenAreas
-      diffEditorRef.current.updateOptions({
-        hideUnchangedRegions: { enabled: false },
-      });
-
       if (filter === 'all') {
+        diffEditorRef.current.updateOptions({
+          hideUnchangedRegions: { enabled: false },
+        });
         origEditor.setHiddenAreas([]);
         modEditor.setHiddenAreas([]);
       } else if (filter === 'diffs') {
-        const origModel = origEditor.getModel();
-        const modModel = modEditor.getModel();
-        const origLines = origModel ? origModel.getLineCount() : 0;
-        const modLines = modModel ? modModel.getLineCount() : 0;
-
-        const leftHidden = computeUnchangedRanges(chunks, origLines, 'left', 2);
-        const rightHidden = computeUnchangedRanges(chunks, modLines, 'right', 2);
-
-        origEditor.setHiddenAreas(leftHidden);
-        modEditor.setHiddenAreas(rightHidden);
+        origEditor.setHiddenAreas([]);
+        modEditor.setHiddenAreas([]);
+        diffEditorRef.current.updateOptions({
+          hideUnchangedRegions: {
+            enabled: true,
+            revealLineCount: 5,
+            minimumLineCount: 2,
+            contextLineCount: 0,
+          },
+        });
       } else if (filter === 'same') {
+        diffEditorRef.current.updateOptions({
+          hideUnchangedRegions: { enabled: false },
+        });
         const leftHidden = computeDiffRanges(chunks, 'left');
         const rightHidden = computeDiffRanges(chunks, 'right');
 
@@ -3066,7 +3066,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
           onDragLeave={handleContainerDragLeave}
           onDropCapture={handleContainerDrop}
           onDrop={handleContainerDrop}
-          className="flex-1 relative h-full min-w-0 overflow-hidden"
+          className={`flex-1 relative h-full min-w-0 overflow-hidden ${activeFilter === 'same' ? 'diffx-filter-same' : ''}`}
         >
           {/* Side-by-side empty state drop targets when no files are loaded */}
           {!leftPath && !rightPath ? (
@@ -3210,7 +3210,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 cursorSmoothCaretAnimation: 'off',
                 cursorBlinking: 'blink',
                 glyphMargin: false,
-                lineDecorationsWidth: 20,
+                lineDecorationsWidth: 26,
                 folding: false,
                 lineNumbers: 'off',
                 selectionHighlight: false,

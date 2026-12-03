@@ -15,12 +15,12 @@
 - **Raw Fidelity First**: **Auto-Structure / Pretty Print** now defaults to **OFF (`false`)** so files open in their exact raw state without altering indentation, unescaping entities unexpectedly, or creating false diffs.
 - **Toggle Anytime**: Enable **Auto-Structure / Pretty Print** only when comparing minified/single-line XML, JSON, YAML, HTML, or SQL-embedded XML payloads.
 
-### B. Clean Beyond Compare-Style Gutter & No Cluttered Line Numbers
-- **Dedicated Arrow Gutter**: Removed cluttered line numbers (`lineNumbers: 'off'`) so 10,000+ line files never clip or crowd the copy-paste arrows.
-- **Top-of-Chunk Arrow + Vertical Bracket Bar**: Multi-line diff blocks now display **one** crisp yellow arrow at the start of the block with a clean vertical bracket bar down the margin, eliminating 200+ repeated arrows.
+### B. Clean Beyond Compare-Style Gutter & Synchronized `Diffs` / `Same` Filtering
+- **Separated Arrow & Bracket Gutter**: Removed cluttered line numbers (`lineNumbers: 'off'`) and separated the solid gold copy arrow (`left: 0`) from the `[` vertical bracket bar (`left: 15px`–`16px`) inside a `26px` gutter so the arrow and bracket never overlap.
+- **Synchronized `Diffs` & `Same` Alignment**: `≠ Diffs` mode now uses synchronized unchanged-region collapsing with hidden-line banners, and `= Same` mode collapses diff gap view-zones cleanly so identical lines align 1:1 row-for-row.
 
-### C. Proportional Left Overview Map
-- **Minute Visual Detail**: `DiffOverviewMap` now renders proportional **left-half** bars for left-only lines, **right-half** bars for right-only lines, and **full-width** bars for modified blocks, with crisp `2px` ticks so every single-line difference is visible at a glance.
+### C. Wider Proportional Left Overview Map (`24px`)
+- **Minute Visual Detail**: `DiffOverviewMap` (`w-6` / `24px`) renders proportional **left-half** bars for left-only lines, **right-half** bars for right-only lines, and **full-width** bars for modified blocks, with crisp `2px` ticks so every single-line difference is visible at a glance.
 
 ### D. Indentation Noise Suppression, Natural Sorting & Stacked Line Inspection
 - **Zero Bogus Indentation Blocks**: Enabled `ignoreTrimWhitespace: true` by default so leading/trailing whitespace differences no longer turn hundreds of identical lines red or blue.

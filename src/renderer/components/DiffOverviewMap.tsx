@@ -105,7 +105,7 @@ export const DiffOverviewMap: React.FC<DiffOverviewMapProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       title="Comparison Overview Map • Red = Content Diff, Blue = Indentation/Whitespace Diff"
-      className="w-3.5 h-full bg-[#f8f8f8] dark:bg-black border-r border-[#d4d4d4] dark:border-neutral-800 flex-shrink-0 relative select-none cursor-pointer overflow-hidden touch-none"
+      className="w-6 h-full bg-[#f8f8f8] dark:bg-black border-r border-[#d4d4d4] dark:border-neutral-800 flex-shrink-0 relative select-none cursor-pointer overflow-hidden touch-none"
     >
       {/* Subtle guide line */}
       <div className="absolute top-0 bottom-0 left-1/2 w-px bg-neutral-200/60 dark:bg-neutral-800 pointer-events-none" />

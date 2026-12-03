@@ -408,13 +408,13 @@
 
 /* Beyond Compare Gold Gutter Arrow Badges for Copy Left-to-Right (⇨) and Right-to-Left (⇦) */
 .diffx-line-copy-l2r {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23fde047' stroke='%23854d0e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='m13 5 7 7-7 7'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%23facc15' stroke='%23a16207' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h10V5l8 7-8 7v-4H3z'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 14px 14px !important;
+  background-position: 1px center !important;
+  background-size: 13px 13px !important;
   cursor: pointer !important;
   display: block !important;
-  width: 16px !important;
+  width: 22px !important;
   height: 100% !important;
   min-height: 16px !important;
   z-index: 99 !important;
@@ -423,18 +423,18 @@
   transition: transform 0.15s ease !important;
 }
 .diffx-line-copy-l2r:hover {
-  transform: scale(1.3) !important;
-  filter: drop-shadow(0 0 4px rgba(234, 179, 8, 1)) !important;
+  transform: scale(1.2) !important;
+  filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.9)) !important;
 }
 
 .diffx-line-copy-r2l {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23fde047' stroke='%23854d0e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m11 19-7-7 7-7'/%3E%3Cpath d='M20 12H4'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%23facc15' stroke='%23a16207' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 9H11V5l-8 7 8 7v-4h10z'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 14px 14px !important;
+  background-position: 1px center !important;
+  background-size: 13px 13px !important;
   cursor: pointer !important;
   display: block !important;
-  width: 16px !important;
+  width: 22px !important;
   height: 100% !important;
   min-height: 16px !important;
   z-index: 99 !important;
@@ -443,16 +443,23 @@
   transition: transform 0.15s ease !important;
 }
 .diffx-line-copy-r2l:hover {
-  transform: scale(1.3) !important;
-  filter: drop-shadow(0 0 4px rgba(234, 179, 8, 1)) !important;
+  transform: scale(1.2) !important;
+  filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.9)) !important;
 }
 
-/* Beyond Compare style vertical bracket bar for multi-line diff chunks */
+/* Beyond Compare style vertical bracket bar for multi-line diff chunks (placed cleanly to the right of the arrow) */
 .diffx-chunk-bracket-line {
-  border-left: 2px solid #ca8a04 !important;
-  margin-left: 7px !important;
+  border-left: 2px solid #eab308 !important;
+  margin-left: 16px !important;
   height: 100% !important;
   pointer-events: none;
+}
+
+/* Collapse diff alignment gap view-zones in '= Same' mode so identical lines align 1:1 without gray hatched gaps */
+.diffx-filter-same .monaco-diff-editor .view-zone,
+.diffx-filter-same .monaco-diff-editor .margin-view-zones > div {
+  display: none !important;
+  height: 0 !important;
 }
 
 /* Unified Multi-Line Selection Action Box (Single box for copying whole selection) */
@@ -693,7 +700,7 @@
   position: absolute;
   right: 2px;
   left: auto;
-  width: 16px;
+  width: 22px;
   cursor: pointer;
   pointer-events: auto !important;
   user-select: none;
@@ -705,16 +712,15 @@
   background-color: rgba(234, 179, 8, 0.08);
 }
 
-/* Beyond Compare style connecting vertical bracket line alongside multi-line diffs */
+/* Beyond Compare style connecting vertical bracket line alongside multi-line diffs (cleanly separated to the right of the arrow) */
 .diffx-gap-bracket-line {
   position: absolute;
-  left: 6px;
-  top: 4px;
-  bottom: 4px;
+  left: 16px;
+  top: 2px;
+  bottom: 2px;
   width: 2px;
-  background-color: #ca8a04;
+  background-color: #eab308;
   border-radius: 1px;
-  box-shadow: 0 0 3px rgba(234, 179, 8, 0.5);
   pointer-events: none;
 }
 
@@ -747,29 +753,28 @@
   box-shadow: 0 0 5px rgba(234, 179, 8, 0.9);
 }
 
-/* Beyond Compare style yellow gutter arrow for empty gap rows */
+/* Beyond Compare style solid yellow gutter arrow for empty gap rows (cleanly to the left of the bracket) */
 .diffx-gap-gutter-arrow {
   position: absolute;
-  top: 3px;
+  top: 2px;
   left: 0;
-  width: 15px;
-  height: 16px;
-  background-color: rgba(234, 179, 8, 0.18);
-  border: 1px solid #ca8a04;
-  border-radius: 3px;
+  width: 14px;
+  height: 18px;
+  background-color: transparent;
+  border: none;
   cursor: pointer;
   pointer-events: auto !important;
   user-select: none;
   z-index: 1001 !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
-  background-size: 12px 12px !important;
+  background-size: 13px 13px !important;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .diffx-gap-gutter-arrow:hover {
-  transform: scale(1.3);
-  filter: drop-shadow(0 0 5px rgba(234, 179, 8, 1));
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.9));
 }
 
 .diffx-gap-gutter-arrow:active {
@@ -777,11 +782,11 @@
 }
 
 .diffx-gap-gutter-arrow-left {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23fde047' stroke='%23854d0e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='m13 5 7 7-7 7'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%23facc15' stroke='%23a16207' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h10V5l8 7-8 7v-4H3z'/%3E%3C/svg%3E") !important;
 }
 
 .diffx-gap-gutter-arrow-right {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23fde047' stroke='%23854d0e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m11 19-7-7 7-7'/%3E%3Cpath d='M20 12H4'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%23facc15' stroke='%23a16207' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 9H11V5l-8 7 8 7v-4h10z'/%3E%3C/svg%3E") !important;
 }
 
 /* Beyond Compare style active row outline/background on empty gap line when cursor is positioned there */
