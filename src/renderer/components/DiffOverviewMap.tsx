@@ -141,11 +141,19 @@ export const DiffOverviewMap: React.FC<DiffOverviewMapProps> = ({
         const end = start + count - 1;
         const top = Math.max(0, Math.min(99.5, ((start - 1) / safeTotalLines) * 100));
 
-        // Single difference = crisp thin line; Cluster = solid filled block
+        // Beyond Compare style proportional horizontal placement:
+        // Left-only addition/deletion -> left half; Right-only -> right half; Modified both -> full width
+        const barPositionStyle = isRightGap
+          ? { left: '1px', width: 'calc(50% - 1px)' }
+          : isLeftGap
+          ? { left: '50%', width: 'calc(50% - 1px)' }
+          : { left: '1px', right: '1px' };
+
+        // Single difference = crisp thin line; Cluster = proportional filled block
         const isSingleLine = count === 1;
         const heightPercent = isSingleLine
-          ? Math.max(1.2, (1 / safeTotalLines) * 100)
-          : Math.max(2.5, (count / safeTotalLines) * 100);
+          ? Math.max(0.8, (1 / safeTotalLines) * 100)
+          : Math.max(1.2, (count / safeTotalLines) * 100);
 
         return (
           <div
@@ -163,10 +171,11 @@ export const DiffOverviewMap: React.FC<DiffOverviewMapProps> = ({
             }}
             style={{
               top: `${top}%`,
-              height: isSingleLine ? '3px' : `${heightPercent}%`,
-              minHeight: isSingleLine ? '3px' : '6px',
+              height: isSingleLine ? '2px' : `${heightPercent}%`,
+              minHeight: isSingleLine ? '2px' : '3px',
+              ...barPositionStyle,
             }}
-            className={`absolute left-0.5 right-0.5 ${
+            className={`absolute ${
               isIndentationOnly
                 ? 'bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6]' // Blue line for indentation / whitespace-only diff
                 : 'bg-[#dc2626] hover:bg-[#b91c1c] dark:bg-[#ef4444]' // Red tick or solid bar for content diff

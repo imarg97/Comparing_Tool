@@ -103,7 +103,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   Internal Update Server Unreachable (Offline Mode)
                 </div>
                 <div className="text-[11px] text-amber-800 dark:text-amber-300">
-                  Running <span className="font-mono font-semibold">v{updateInfo?.currentVersion || '9.0.0'}</span>. Connect to Mavenir VPN or configure your internal update feed URL below.
+                  Running <span className="font-mono font-semibold">v{updateInfo?.currentVersion || '10.0.0'}</span>. Connect to Mavenir VPN or configure your internal update feed URL below.
                 </div>
               </div>
             </div>
@@ -112,7 +112,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-blue-900 dark:text-blue-200">
-                  mDiff is Up to Date (v{updateInfo?.currentVersion || '9.0.0'})
+                  mDiff is Up to Date (v{updateInfo?.currentVersion || '10.0.0'})
                 </div>
                 <div className="text-[11px] text-blue-800 dark:text-blue-300">
                   You are running the latest verified enterprise release.

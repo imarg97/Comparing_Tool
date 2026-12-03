@@ -259,7 +259,7 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
 
   // Check for Updates (Internal Mavenir server feed or configured manifest URL)
   ipcMain.handle('app:check-updates', async (_event, feedUrl?: unknown) => {
-    const currentVersion = app.getVersion() || '9.0.0';
+    const currentVersion = app.getVersion() || '10.0.0';
     const targetUrl =
       typeof feedUrl === 'string' && (feedUrl.startsWith('http://') || feedUrl.startsWith('https://'))
         ? feedUrl

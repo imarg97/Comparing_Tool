@@ -109,7 +109,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
   const rightContentRef = useRef<string>('');
   const rawLeftContentRef = useRef<string>('');
   const rawRightContentRef = useRef<string>('');
-  const [preFormatStructure, setPreFormatStructure] = useState<boolean>(true);
+  const [preFormatStructure, setPreFormatStructure] = useState<boolean>(false);
   const [detectedFormatBadge, setDetectedFormatBadge] = useState<string>('');
   const [totalLineCount, setTotalLineCount] = useState<number>(1);
 
@@ -212,23 +212,27 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
       onUpdateStatus(`Loaded Left (${leftItem.path}) and Right (${rightItem.path})`);
     } else {
       const item = items[0];
-      registerBrowserFile(item.path, item.file, targetSide);
-      registerBrowserFile(item.file.name, item.file, targetSide);
-      const txt = await item.file.text();
-      if (targetSide === 'left') {
-        setLeftInitialContent(txt);
-        leftContentRef.current = txt;
-        setTotalLineCount((prev) => Math.max(1, txt.split('\n').length, prev));
-        setLeftDirty(false);
-        onSetLeftPath(item.path);
-        onUpdateStatus(`Loaded Left config: ${item.path}`);
-      } else {
-        setRightInitialContent(txt);
-        rightContentRef.current = txt;
-        setTotalLineCount((prev) => Math.max(1, txt.split('\n').length, prev));
-        setRightDirty(false);
-        onSetRightPath(item.path);
-        onUpdateStatus(`Loaded Right config: ${item.path}`);
+      try {
+        registerBrowserFile(item.path, item.file, targetSide);
+        registerBrowserFile(item.file.name, item.file, targetSide);
+        const txt = await item.file.text();
+        if (targetSide === 'left') {
+          setLeftInitialContent(txt);
+          leftContentRef.current = txt;
+          setTotalLineCount((prev) => Math.max(1, txt.split('\n').length, prev));
+          setLeftDirty(false);
+          onSetLeftPath(item.path);
+          onUpdateStatus(`Loaded Left config: ${item.path}`);
+        } else {
+          setRightInitialContent(txt);
+          rightContentRef.current = txt;
+          setTotalLineCount((prev) => Math.max(1, txt.split('\n').length, prev));
+          setRightDirty(false);
+          onSetRightPath(item.path);
+          onUpdateStatus(`Loaded Right config: ${item.path}`);
+        }
+      } catch {
+        onUpdateStatus(`Cannot read "${item.path}" as a text/config file (use Folder Compare for directories)`);
       }
     }
   };
@@ -1307,6 +1311,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 continue;
               }
             }
+            const isFirst = l === chunk.originalStart;
             newLeftDecs.push({
               range: {
                 startLineNumber: l,
@@ -1316,10 +1321,10 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
               },
               options: {
                 isWholeLine: false,
-                linesDecorationsClassName: 'diffx-line-copy-l2r',
-                linesDecorationsHoverMessage: {
-                  value: `**⇨ Copy Line ${l} to Right**`,
-                },
+                linesDecorationsClassName: isFirst ? 'diffx-line-copy-l2r' : 'diffx-chunk-bracket-line',
+                linesDecorationsHoverMessage: isFirst
+                  ? { value: `**⇨ Copy Line ${l} to Right**` }
+                  : undefined,
               },
             });
           }
@@ -1332,6 +1337,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 continue;
               }
             }
+            const isFirst = l === chunk.modifiedStart;
             newRightDecs.push({
               range: {
                 startLineNumber: l,
@@ -1341,10 +1347,10 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
               },
               options: {
                 isWholeLine: false,
-                linesDecorationsClassName: 'diffx-line-copy-r2l',
-                linesDecorationsHoverMessage: {
-                  value: `**⇦ Copy Line ${l} to Left**`,
-                },
+                linesDecorationsClassName: isFirst ? 'diffx-line-copy-r2l' : 'diffx-chunk-bracket-line',
+                linesDecorationsHoverMessage: isFirst
+                  ? { value: `**⇦ Copy Line ${l} to Left**` }
+                  : undefined,
               },
             });
           }
@@ -3017,8 +3023,10 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
         <div
           onDragEnter={handleContainerDragEnter}
+          onDragOverCapture={handleContainerDragOver}
           onDragOver={handleContainerDragOver}
           onDragLeave={handleContainerDragLeave}
+          onDropCapture={handleContainerDrop}
           onDrop={handleContainerDrop}
           className="flex-1 relative h-full min-w-0 overflow-hidden"
         >
@@ -3165,8 +3173,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 glyphMargin: false,
                 lineDecorationsWidth: 20,
                 folding: false,
-                lineNumbers: 'on',
-                lineNumbersMinChars: Math.max(3, String(totalLineCount).length),
+                lineNumbers: 'off',
                 selectionHighlight: false,
                 occurrencesHighlight: 'off',
                 matchBrackets: 'never',
@@ -3175,7 +3182,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 maxComputationTime: 3000, // Bounded 3s advanced diff computation for fast + accurate alignment on large XML/config files
                 diffAlgorithm: 'advanced',
                 experimental: { showMoves: false },
-                ignoreTrimWhitespace: false,
+                ignoreTrimWhitespace: true,
                 hideUnchangedRegions: { enabled: false },
               } as any}
             />

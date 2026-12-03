@@ -31,12 +31,12 @@ version_manifest = {
     'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
     'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',
     'releaseNotes': (
-        f'mDiff v{pkg_version} Enterprise Release:\n'
-        '- In-app Check for Updates + automatic update pop-up\n'
-        '- Direct text paste (Ctrl+V) & inline editing on empty panes\n'
-        '- Line Inspection horizontal scrollbar for long lines\n'
-        '- Blue (indentation/whitespace) vs Red (content) diff overview & editor highlights\n'
-        '- Compact gutter & line number margins'
+        f'mDiff v{pkg_version} Beyond Compare Parity Release:\n'
+        '- Auto-Structure / Pretty Print now off by default (on-demand toggle)\n'
+        '- Clean Beyond Compare gutter (top-of-chunk arrows, bracket bar, no line numbers)\n'
+        '- Proportional left/right/full-width Overview Map with 2px precision\n'
+        '- Indentation noise suppression & capture-phase drag-and-drop\n'
+        '- Direct text paste (Ctrl+V) & inline editing on empty panes'
     ),
 }
 os.makedirs(DEPLOY_DIST, exist_ok=True)

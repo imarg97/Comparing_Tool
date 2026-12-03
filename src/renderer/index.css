@@ -447,6 +447,14 @@
   filter: drop-shadow(0 0 4px rgba(234, 179, 8, 1)) !important;
 }
 
+/* Beyond Compare style vertical bracket bar for multi-line diff chunks */
+.diffx-chunk-bracket-line {
+  border-left: 2px solid #ca8a04 !important;
+  margin-left: 7px !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+
 /* Unified Multi-Line Selection Action Box (Single box for copying whole selection) */
 .diffx-selection-gutter-box-l2r {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23fde047' stroke='%23854d0e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='m13 5 7 7-7 7'/%3E%3C/svg%3E") !important;

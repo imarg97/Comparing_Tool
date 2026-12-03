@@ -1,0 +1,38 @@
+# mDiff v10.0.0 Release & Delivery Dossier
+
+**Release Version**: `v10.0.0`  
+**Release Tag**: `v10.0.0`  
+**Application Name**: **mDiff** (Mavenir Diff Comparison Suite)  
+**Date**: December 3, 2026  
+**Author**: im_arg  
+**Target Environments**: Windows 10/11 Enterprise (`mDiff.exe`), macOS (`mDiff.app`), and Mavenir Lab Web Server (`http://10.10.84.22:8097`)  
+
+---
+
+## 1. What's New in v10.0.0 (Beyond Compare Parity Edition)
+
+### A. On-Demand Auto-Structure / Pretty Print (Off by Default)
+- **Raw Fidelity First**: **Auto-Structure / Pretty Print** now defaults to **OFF (`false`)** so files open in their exact raw state without altering indentation, unescaping entities unexpectedly, or creating false diffs.
+- **Toggle Anytime**: Enable **Auto-Structure / Pretty Print** only when comparing minified/single-line XML, JSON, YAML, HTML, or SQL-embedded XML payloads.
+
+### B. Clean Beyond Compare-Style Gutter & No Cluttered Line Numbers
+- **Dedicated Arrow Gutter**: Removed cluttered line numbers (`lineNumbers: 'off'`) so 10,000+ line files never clip or crowd the copy-paste arrows.
+- **Top-of-Chunk Arrow + Vertical Bracket Bar**: Multi-line diff blocks now display **one** crisp yellow arrow at the start of the block with a clean vertical bracket bar down the margin, eliminating 200+ repeated arrows.
+
+### C. Proportional Left Overview Map
+- **Minute Visual Detail**: `DiffOverviewMap` now renders proportional **left-half** bars for left-only lines, **right-half** bars for right-only lines, and **full-width** bars for modified blocks, with crisp `2px` ticks so every single-line difference is visible at a glance.
+
+### D. Indentation Noise Suppression & Reliable Drag-and-Drop
+- **Zero Bogus Indentation Blocks**: Enabled `ignoreTrimWhitespace: true` by default so leading/trailing whitespace differences no longer turn hundreds of identical lines red or blue.
+- **Capture-Phase Drag-and-Drop**: Added `onDragOverCapture` / `onDropCapture` handlers and safe directory-drop error handling across **Text Compare** and **Config & XML Compare** so dragging files works over both empty panes and active editors.
+
+---
+
+## 2. Release Artifacts & Distribution Packages (`v10.0.0`)
+
+| Package File | Format | Direct Clickable Local Link | Purpose & IT Guidance |
+| :--- | :---: | :--- | :--- |
+| **`mDiff-Setup-10.0.0.exe`** | **NSIS Setup** | [**`mDiff-Setup-10.0.0.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-10.0.0.exe) | **Official Enterprise Installer.** Installs to `C:\Program Files\mDiff\`. Supports silent install (`/S`) and 1-click in-app updates. |
+| **`mDiff-windows-x64.zip`** | **Portable Zip** | [**`mDiff-windows-x64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-x64.zip) | **Portable Windows x64 Release (Zero Admin Rights Required).** Extract anywhere and run `mDiff.exe`. |
+| **`mDiff-internal-web-deployment.tar.gz`** | **Web Tarball** | [**`mDiff-internal-web-deployment.tar.gz`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.tar.gz) | **Browser Access & Update Feed Server.** Includes `version.json` update feed for `http://10.10.84.22:8097`. |
+| **`mDiff-macOS-arm64.zip`** | **Standalone App** | [**`mDiff-macOS-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-macOS-arm64.zip) | Apple Silicon macOS application (`mDiff.app`). |

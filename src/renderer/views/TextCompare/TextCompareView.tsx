@@ -139,7 +139,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
   const rightContentRef = useRef<string>('');
   const rawLeftContentRef = useRef<string>('');
   const rawRightContentRef = useRef<string>('');
-  const [preFormatStructure, setPreFormatStructure] = useState<boolean>(true);
+  const [preFormatStructure, setPreFormatStructure] = useState<boolean>(false);
   const [detectedFormatBadge, setDetectedFormatBadge] = useState<string>('');
   const [totalLineCount, setTotalLineCount] = useState<number>(1);
 
@@ -248,21 +248,25 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       onUpdateStatus(`Loaded Left (${leftItem.path}) and Right (${rightItem.path})`);
     } else {
       const item = items[0];
-      registerBrowserFile(item.path, item.file, targetSide);
-      registerBrowserFile(item.file.name, item.file, targetSide);
-      const txt = await item.file.text();
-      if (targetSide === 'left') {
-        setLeftInitialContent(txt);
-        leftContentRef.current = txt;
-        setLeftDirty(false);
-        onSetLeftPath(item.path);
-        onUpdateStatus(`Loaded Left file: ${item.path}`);
-      } else {
-        setRightInitialContent(txt);
-        rightContentRef.current = txt;
-        setRightDirty(false);
-        onSetRightPath(item.path);
-        onUpdateStatus(`Loaded Right file: ${item.path}`);
+      try {
+        registerBrowserFile(item.path, item.file, targetSide);
+        registerBrowserFile(item.file.name, item.file, targetSide);
+        const txt = await item.file.text();
+        if (targetSide === 'left') {
+          setLeftInitialContent(txt);
+          leftContentRef.current = txt;
+          setLeftDirty(false);
+          onSetLeftPath(item.path);
+          onUpdateStatus(`Loaded Left file: ${item.path}`);
+        } else {
+          setRightInitialContent(txt);
+          rightContentRef.current = txt;
+          setRightDirty(false);
+          onSetRightPath(item.path);
+          onUpdateStatus(`Loaded Right file: ${item.path}`);
+        }
+      } catch {
+        onUpdateStatus(`Cannot read "${item.path}" as a text file (use Folder Compare for directories)`);
       }
     }
   };
@@ -1299,6 +1303,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 continue;
               }
             }
+            const isFirst = l === chunk.originalStart;
             newLeftDecs.push({
               range: {
                 startLineNumber: l,
@@ -1308,10 +1313,10 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
               },
               options: {
                 isWholeLine: false,
-                linesDecorationsClassName: 'diffx-line-copy-l2r',
-                linesDecorationsHoverMessage: {
-                  value: `**⇨ Copy Line ${l} to Right**`,
-                },
+                linesDecorationsClassName: isFirst ? 'diffx-line-copy-l2r' : 'diffx-chunk-bracket-line',
+                linesDecorationsHoverMessage: isFirst
+                  ? { value: `**⇨ Copy Line ${l} to Right**` }
+                  : undefined,
               },
             });
           }
@@ -1324,6 +1329,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 continue;
               }
             }
+            const isFirst = l === chunk.modifiedStart;
             newRightDecs.push({
               range: {
                 startLineNumber: l,
@@ -1333,10 +1339,10 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
               },
               options: {
                 isWholeLine: false,
-                linesDecorationsClassName: 'diffx-line-copy-r2l',
-                linesDecorationsHoverMessage: {
-                  value: `**⇦ Copy Line ${l} to Left**`,
-                },
+                linesDecorationsClassName: isFirst ? 'diffx-line-copy-r2l' : 'diffx-chunk-bracket-line',
+                linesDecorationsHoverMessage: isFirst
+                  ? { value: `**⇦ Copy Line ${l} to Left**` }
+                  : undefined,
               },
             });
           }
@@ -3055,8 +3061,10 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
 
         <div
           onDragEnter={handleContainerDragEnter}
+          onDragOverCapture={handleContainerDragOver}
           onDragOver={handleContainerDragOver}
           onDragLeave={handleContainerDragLeave}
+          onDropCapture={handleContainerDrop}
           onDrop={handleContainerDrop}
           className="flex-1 relative h-full min-w-0 overflow-hidden"
         >
@@ -3204,8 +3212,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 glyphMargin: false,
                 lineDecorationsWidth: 20,
                 folding: false,
-                lineNumbers: 'on',
-                lineNumbersMinChars: Math.max(3, String(totalLineCount).length),
+                lineNumbers: 'off',
                 selectionHighlight: false,
                 occurrencesHighlight: 'off',
                 matchBrackets: 'never',
