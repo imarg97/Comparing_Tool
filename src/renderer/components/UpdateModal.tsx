@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { X, RefreshCw, Download, CheckCircle2, Sparkles, WifiOff } from 'lucide-react';
-import { UpdateCheckResult } from '@shared/types.js';
+import React, { useEffect, useState } from 'react';
+import { X, RefreshCw, Download, CheckCircle2, Sparkles, WifiOff, Play } from 'lucide-react';
+import { UpdateCheckResult, UpdateDownloadProgress } from '@shared/types.js';
 
 interface UpdateModalProps {
   isOpen: boolean;
@@ -23,22 +23,37 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 }) => {
   const [editingFeed, setEditingFeed] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<UpdateDownloadProgress | null>(null);
+  const [downloadedFilePath, setDownloadedFilePath] = useState<string | null>(null);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!window.diffxAPI?.onUpdateDownloadProgress) return;
+    const unsub = window.diffxAPI.onUpdateDownloadProgress((prog) => {
+      setDownloadProgress(prog);
+    });
+    return unsub;
+  }, []);
 
   if (!isOpen) return null;
 
   const isAvailable = Boolean(updateInfo?.updateAvailable);
   const isOffline = updateInfo?.source === 'offline';
 
+  const formatMb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
   const handleDownload = async () => {
     const url = updateInfo?.downloadUrl || 'http://10.10.84.22:8097';
     if (window.diffxAPI?.downloadAndInstallUpdate && url.toLowerCase().endsWith('.exe')) {
       setIsDownloading(true);
+      setDownloadedFilePath(null);
+      setDownloadProgress({ percent: 0, downloadedBytes: 0, totalBytes: 0 });
       setDownloadStatus('Downloading installer from internal server...');
       try {
         const res = await window.diffxAPI.downloadAndInstallUpdate(url);
-        if (res.success) {
-          setDownloadStatus(`Installer launched: ${res.filePath}`);
+        if (res.success && res.filePath) {
+          setDownloadedFilePath(res.filePath);
+          setDownloadStatus(`Download complete! Click "Proceed with Installation" below to install v${updateInfo?.latestVersion}.`);
         } else {
           setDownloadStatus(`Falling back to browser download (${res.error || 'download error'})`);
           await window.diffxAPI?.openExternalUrl?.(url);
@@ -54,6 +69,16 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       await window.diffxAPI.openExternalUrl(url);
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleProceedInstall = async () => {
+    if (!downloadedFilePath || !window.diffxAPI?.launchDownloadedInstaller) return;
+    const res = await window.diffxAPI.launchDownloadedInstaller(downloadedFilePath);
+    if (res.success) {
+      setDownloadStatus(`Installer launched: ${downloadedFilePath}`);
+    } else {
+      setDownloadStatus(`Could not launch installer: ${res.error || 'unknown error'}`);
     }
   };
 
@@ -127,9 +152,26 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             </div>
           )}
 
-          {downloadStatus && (
-            <div className="p-2 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-800 dark:text-blue-200">
-              {downloadStatus}
+          {(isDownloading || downloadStatus) && (
+            <div className="p-2.5 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-800 dark:text-blue-200 space-y-1.5">
+              <div className="flex items-center justify-between font-medium">
+                <span>{downloadStatus}</span>
+                {isDownloading && downloadProgress && (
+                  <span className="font-mono text-[10px]">
+                    {downloadProgress.totalBytes > 0
+                      ? `${formatMb(downloadProgress.downloadedBytes)} / ${formatMb(downloadProgress.totalBytes)} (${downloadProgress.percent}%)`
+                      : formatMb(downloadProgress.downloadedBytes)}
+                  </span>
+                )}
+              </div>
+              {isDownloading && (
+                <div className="w-full h-2 bg-blue-200 dark:bg-blue-900 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-500 transition-all duration-150"
+                    style={{ width: `${downloadProgress?.percent ?? 0}%` }}
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -180,14 +222,26 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             >
               Close
             </button>
-            {isAvailable && (
+            {isAvailable && downloadedFilePath ? (
+              <button
+                onClick={handleProceedInstall}
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-xs transition cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>Proceed with Installation</span>
+              </button>
+            ) : isAvailable && (
               <button
                 onClick={handleDownload}
                 disabled={isDownloading}
                 className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Download className={`w-3.5 h-3.5 ${isDownloading ? 'animate-bounce' : ''}`} />
-                <span>{isDownloading ? 'Downloading...' : `Download & Install v${updateInfo?.latestVersion}`}</span>
+                <span>
+                  {isDownloading
+                    ? `Downloading${downloadProgress?.percent ? ` (${downloadProgress.percent}%)` : '...'}`
+                    : `Download Update v${updateInfo?.latestVersion}`}
+                </span>
               </button>
             )}
           </div>

@@ -27,6 +27,7 @@
 - **Natural Numeric Folder Sorting**: Upgraded `sortEntries` with `{ numeric: true, sensitivity: 'base' }` so numbered folders and files (e.g. `CRDLDB-2` before `CRDLDB-10`) sort in natural order while keeping directories grouped above files.
 - **Stacked Vertical Line Inspection**: Upgraded `LineDetailInspector` so Left and Right lines stack vertically in a shared horizontal scroll pane, aligning every character 1:1 vertically with inline `⇨` / `⇦` copy buttons.
 - **Capture-Phase Drag-and-Drop**: Added `onDragOverCapture` / `onDropCapture` handlers and safe directory-drop error handling across **Text Compare** and **Config & XML Compare** so dragging files works over both empty panes and active editors.
+- **Real-Time Update Download Progress & Install Prompt**: `UpdateModal` and `app:download-and-install-update` now stream the installer with live MB / percentage progress bar and prompt with a **Proceed with Installation** confirmation button once downloaded.
 
 ---
 

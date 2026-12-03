@@ -321,8 +321,8 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     }
   });
 
-  // Download and launch installer update (upgrades C:\Program Files\mDiff\)
-  ipcMain.handle('app:download-and-install-update', async (_event, downloadUrl: unknown) => {
+  // Stream installer update with real-time progress (prompts user before launching)
+  ipcMain.handle('app:download-and-install-update', async (event, downloadUrl: unknown) => {
     if (typeof downloadUrl !== 'string' || (!downloadUrl.startsWith('http://') && !downloadUrl.startsWith('https://'))) {
       return { success: false, error: 'Invalid update download URL.' };
     }
@@ -333,23 +333,78 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       const destPath = path.join(app.getPath('temp'), safeName);
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      const timeoutId = setTimeout(() => controller.abort(), 300000);
       const resp = await fetch(downloadUrl, { signal: controller.signal });
       clearTimeout(timeoutId);
 
       if (!resp.ok) {
         return { success: false, error: `Download failed with HTTP ${resp.status}` };
       }
-      const arrayBuf = await resp.arrayBuffer();
-      await fs.promises.writeFile(destPath, Buffer.from(arrayBuf));
-      const openErr = await shell.openPath(destPath);
-      if (openErr) {
-        return { success: false, filePath: destPath, error: openErr };
+
+      const totalBytes = Number(resp.headers.get('content-length') || 0);
+      const writer = fs.createWriteStream(destPath);
+      let downloadedBytes = 0;
+      let lastReportTime = 0;
+
+      if (resp.body) {
+        const reader = resp.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            writer.write(Buffer.from(value));
+            downloadedBytes += value.byteLength;
+            const now = Date.now();
+            if (now - lastReportTime >= 100 || downloadedBytes === totalBytes) {
+              lastReportTime = now;
+              const percent = totalBytes > 0 ? Math.min(100, Math.round((downloadedBytes / totalBytes) * 100)) : 0;
+              event.sender.send('app:update-download-progress', {
+                percent,
+                downloadedBytes,
+                totalBytes,
+              });
+            }
+          }
+        }
+      } else {
+        const arrayBuf = await resp.arrayBuffer();
+        downloadedBytes = arrayBuf.byteLength;
+        writer.write(Buffer.from(arrayBuf));
       }
+
+      await new Promise<void>((resolve, reject) => {
+        writer.on('finish', () => resolve());
+        writer.on('error', reject);
+        writer.end();
+      });
+
+      event.sender.send('app:update-download-progress', {
+        percent: 100,
+        downloadedBytes,
+        totalBytes: totalBytes || downloadedBytes,
+      });
+
       return { success: true, filePath: destPath };
     } catch (err: unknown) {
       return { success: false, error: err instanceof Error ? err.message : String(err) };
     }
+  });
+
+  // Launch verified downloaded installer only after user confirms installation prompt
+  ipcMain.handle('app:launch-downloaded-installer', async (_event, filePath: unknown) => {
+    if (typeof filePath !== 'string' || !filePath.toLowerCase().endsWith('.exe')) {
+      return { success: false, error: 'Invalid installer path.' };
+    }
+    const resolved = path.resolve(filePath);
+    const tempDir = path.resolve(app.getPath('temp'));
+    if (!resolved.startsWith(tempDir + path.sep)) {
+      return { success: false, error: 'Installer path must reside in temp directory.' };
+    }
+    const openErr = await shell.openPath(resolved);
+    if (openErr) {
+      return { success: false, error: openErr };
+    }
+    return { success: true };
   });
 
   // Metadata

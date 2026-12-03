@@ -219,10 +219,18 @@ export interface DiffxPreloadAPI {
   openExternalUrl?: (url: string) => Promise<boolean>;
   checkForUpdates?: (feedUrl?: string) => Promise<UpdateCheckResult>;
   downloadAndInstallUpdate?: (downloadUrl: string) => Promise<{ success: boolean; filePath?: string; error?: string }>;
+  launchDownloadedInstaller?: (filePath: string) => Promise<{ success: boolean; error?: string }>;
+  onUpdateDownloadProgress?: (callback: (progress: UpdateDownloadProgress) => void) => () => void;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
   isBrowser?: boolean;
   onMenuCommand?: (callback: (channel: string) => void) => () => void;
+}
+
+export interface UpdateDownloadProgress {
+  percent: number;
+  downloadedBytes: number;
+  totalBytes: number;
 }
 
 export interface UpdateCheckResult {

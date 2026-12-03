@@ -113,6 +113,15 @@ const api = {
   downloadAndInstallUpdate: (downloadUrl) =>
     ipcRenderer.invoke('app:download-and-install-update', downloadUrl),
 
+  launchDownloadedInstaller: (filePath) =>
+    ipcRenderer.invoke('app:launch-downloaded-installer', filePath),
+
+  onUpdateDownloadProgress: (callback) => {
+    const fn = (_event, data) => callback(data);
+    ipcRenderer.on('app:update-download-progress', fn);
+    return () => ipcRenderer.removeListener('app:update-download-progress', fn);
+  },
+
   getAppVersion: () => ipcRenderer.invoke('app:version'),
   getPlatform: () => ipcRenderer.invoke('app:platform'),
 
