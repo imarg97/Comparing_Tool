@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # mDiff v9.0.0 — One-Command Internal Mavenir Server Release Publisher
-# Automates direct deployment to the internal Mavenir update & web server.
+# Automates internal release publishing directly to the Mavenir update server.
 set -euo pipefail
 
 SERVER_HOST="${MDIFF_SERVER_HOST:-root@10.10.84.22}"
