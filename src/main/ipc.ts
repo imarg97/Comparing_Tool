@@ -321,6 +321,37 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     }
   });
 
+  // Download and launch installer update (upgrades C:\Program Files\mDiff\)
+  ipcMain.handle('app:download-and-install-update', async (_event, downloadUrl: unknown) => {
+    if (typeof downloadUrl !== 'string' || (!downloadUrl.startsWith('http://') && !downloadUrl.startsWith('https://'))) {
+      return { success: false, error: 'Invalid update download URL.' };
+    }
+    try {
+      const urlObj = new URL(downloadUrl);
+      const rawName = path.basename(urlObj.pathname) || 'mDiff-Setup-Update.exe';
+      const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const destPath = path.join(app.getPath('temp'), safeName);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      const resp = await fetch(downloadUrl, { signal: controller.signal });
+      clearTimeout(timeoutId);
+
+      if (!resp.ok) {
+        return { success: false, error: `Download failed with HTTP ${resp.status}` };
+      }
+      const arrayBuf = await resp.arrayBuffer();
+      await fs.promises.writeFile(destPath, Buffer.from(arrayBuf));
+      const openErr = await shell.openPath(destPath);
+      if (openErr) {
+        return { success: false, filePath: destPath, error: openErr };
+      }
+      return { success: true, filePath: destPath };
+    } catch (err: unknown) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
   // Metadata
   ipcMain.handle('app:version', () => app.getVersion());
   ipcMain.handle('app:platform', () => process.platform);

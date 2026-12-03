@@ -110,6 +110,9 @@ const api = {
   checkForUpdates: (feedUrl) =>
     ipcRenderer.invoke('app:check-updates', feedUrl),
 
+  downloadAndInstallUpdate: (downloadUrl) =>
+    ipcRenderer.invoke('app:download-and-install-update', downloadUrl),
+
   getAppVersion: () => ipcRenderer.invoke('app:version'),
   getPlatform: () => ipcRenderer.invoke('app:platform'),
 

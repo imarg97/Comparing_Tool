@@ -22,6 +22,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   onCheckNow,
 }) => {
   const [editingFeed, setEditingFeed] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -30,6 +32,24 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
   const handleDownload = async () => {
     const url = updateInfo?.downloadUrl || 'http://10.10.84.22:8097';
+    if (window.diffxAPI?.downloadAndInstallUpdate && url.toLowerCase().endsWith('.exe')) {
+      setIsDownloading(true);
+      setDownloadStatus('Downloading installer from internal server...');
+      try {
+        const res = await window.diffxAPI.downloadAndInstallUpdate(url);
+        if (res.success) {
+          setDownloadStatus(`Installer launched: ${res.filePath}`);
+        } else {
+          setDownloadStatus(`Falling back to browser download (${res.error || 'download error'})`);
+          await window.diffxAPI?.openExternalUrl?.(url);
+        }
+      } catch {
+        await window.diffxAPI?.openExternalUrl?.(url);
+      } finally {
+        setIsDownloading(false);
+      }
+      return;
+    }
     if (window.diffxAPI?.openExternalUrl) {
       await window.diffxAPI.openExternalUrl(url);
     } else {
@@ -107,6 +127,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             </div>
           )}
 
+          {downloadStatus && (
+            <div className="p-2 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-800 dark:text-blue-200">
+              {downloadStatus}
+            </div>
+          )}
+
           {/* Update Feed URL */}
           <div className="pt-1 border-t border-neutral-200 dark:border-neutral-800">
             <div className="flex items-center justify-between mb-1">
@@ -157,10 +183,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             {isAvailable && (
               <button
                 onClick={handleDownload}
-                className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-xs transition cursor-pointer"
+                disabled={isDownloading}
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download v{updateInfo?.latestVersion}</span>
+                <Download className={`w-3.5 h-3.5 ${isDownloading ? 'animate-bounce' : ''}`} />
+                <span>{isDownloading ? 'Downloading...' : `Download & Install v${updateInfo?.latestVersion}`}</span>
               </button>
             )}
           </div>

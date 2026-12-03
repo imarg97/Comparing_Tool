@@ -218,6 +218,7 @@ export interface DiffxPreloadAPI {
   openInSystemExplorer: (targetPath: string) => Promise<boolean>;
   openExternalUrl?: (url: string) => Promise<boolean>;
   checkForUpdates?: (feedUrl?: string) => Promise<UpdateCheckResult>;
+  downloadAndInstallUpdate?: (downloadUrl: string) => Promise<{ success: boolean; filePath?: string; error?: string }>;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
   isBrowser?: boolean;

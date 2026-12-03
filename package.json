@@ -26,7 +26,9 @@
       "dist/**/*",
       "dist-electron/**/*",
       "public/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/**/*",
+      "node_modules/yaml/**/*"
     ],
     "mac": {
       "target": [

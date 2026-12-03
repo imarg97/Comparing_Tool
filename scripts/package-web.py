@@ -98,40 +98,8 @@ with tarfile.open(TAR_PATH, 'w:gz', format=tarfile.GNU_FORMAT) as tar:
             with open(full_p, 'rb') as fp:
                 tar.addfile(ti, fp)
 
-# Create clean zip with root folder 'mdiff/'
+# Remove legacy web zip if present (only .tar.gz is needed)
 if os.path.exists(ZIP_PATH):
     os.remove(ZIP_PATH)
 
-written_web_dirs = set()
-with zipfile.ZipFile(ZIP_PATH, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
-    root_zi = zipfile.ZipInfo('mdiff/')
-    root_zi.date_time = (2026, 11, 24, 0, 0, 0)
-    root_zi.external_attr = ((stat.S_IFDIR | 0o777) << 16) | 0x10
-    zf.writestr(root_zi, '')
-    written_web_dirs.add('mdiff/')
-
-    for root, dirs, files in os.walk(DEPLOY_DIR):
-        dirs[:] = sorted([d for d in dirs if not d.startswith('._') and d != '.DS_Store'])
-        files = sorted([f for f in files if not f.startswith('._') and f != '.DS_Store'])
-        rel_dir = os.path.relpath(root, DEPLOY_DIR)
-
-        for d in dirs:
-            dir_rel = os.path.join('mdiff', '' if rel_dir == '.' else rel_dir, d).replace('\\', '/').rstrip('/') + '/'
-            if dir_rel not in written_web_dirs:
-                zi_d = zipfile.ZipInfo(dir_rel)
-                zi_d.date_time = (2026, 11, 24, 0, 0, 0)
-                zi_d.external_attr = ((stat.S_IFDIR | 0o777) << 16) | 0x10
-                zf.writestr(zi_d, '')
-                written_web_dirs.add(dir_rel)
-
-        for f in files:
-            full_p = os.path.join(root, f)
-            arc_name = os.path.join('mdiff', '' if rel_dir == '.' else rel_dir, f).replace('\\', '/')
-            zi = zipfile.ZipInfo(arc_name)
-            zi.date_time = (2026, 11, 24, 0, 0, 0)
-            mode = 0o777
-            zi.external_attr = ((stat.S_IFREG | mode) << 16) | 0x20
-            with open(full_p, 'rb') as fp:
-                zf.writestr(zi, fp.read())
-
-print("SUCCESS: Web deployment packaged with mdiff/ root folder and zero Apple metadata.")
+print("SUCCESS: Web deployment (.tar.gz) packaged with mdiff/ root folder and zero Apple metadata.")

@@ -37,16 +37,12 @@
 
 ## 2. Release Artifacts & Distribution Packages (`v9.0.0`)
 
-| Package File | Size | Format | Direct Clickable Local Link | Purpose & IT Guidance |
-| :--- | :---: | :---: | :--- | :--- |
-| **`mDiff-Setup-9.0.0.exe`** | **96 MB** | **NSIS Setup** | [**`mDiff-Setup-9.0.0.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-9.0.0.exe) | **Official Enterprise Installer.** Installs to `C:\Program Files\mDiff\`. Creates `Uninstall mDiff.exe` and registers in Windows Registry. Supports silent install (`/S`) for **Microsoft Intune / Mavenir Company Portal**. |
-| **`mDiff-Setup-x64.exe`** | **96 MB** | **NSIS Setup** | [**`mDiff-Setup-x64.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-x64.exe) | Standard IT naming identical to `mDiff-Setup-9.0.0.exe`. |
-| **`mDiff-Setup-arm64.exe`** | **91 MB** | **NSIS Setup** | [**`mDiff-Setup-arm64.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-arm64.exe) | Windows ARM64 NSIS Installer. |
-| **`mDiff-windows-x64.zip`** | **406 MB** | **Portable Zip** | [**`mDiff-windows-x64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-x64.zip) | **Canonical Portable Windows x64 Release (Zero Admin Rights Required).** Unrestricted 0777 archive. Extract anywhere and run `mDiff.exe`. |
-| **`mDiff-windows-arm64.zip`** | **419 MB** | **Portable Zip** | [**`mDiff-windows-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-arm64.zip) | Portable Windows ARM64 archive. |
-| **`mDiff-internal-web-deployment.tar.gz`** | **1.5 MB** | **Web Tarball** | [**`mDiff-internal-web-deployment.tar.gz`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.tar.gz) | **Browser Access over Mavenir VPN.** Includes `version.json` update feed. Deployed on `bglocp-installer` (`http://10.10.84.22:8097`). |
-| **`mDiff-internal-web-deployment.zip`** | **5.1 MB** | **Web Zip** | [**`mDiff-internal-web-deployment.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.zip) | Windows/ZIP format of the internal web deployment bundle. |
-| **`mDiff-macOS-arm64.zip`** | **514 MB** | **Standalone App** | [**`mDiff-macOS-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-macOS-arm64.zip) | Apple Silicon macOS application (`mDiff.app`). |
+| Package File | Format | Direct Clickable Local Link | Purpose & IT Guidance |
+| :--- | :---: | :--- | :--- |
+| **`mDiff-Setup-9.0.0.exe`** | **NSIS Setup** | [**`mDiff-Setup-9.0.0.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-9.0.0.exe) | **Official Enterprise Installer.** Installs to `C:\Program Files\mDiff\`. Creates `Uninstall mDiff.exe` and registers in Windows Registry. Supports silent install (`/S`) and 1-click in-app updates. |
+| **`mDiff-windows-x64.zip`** | **Portable Zip** | [**`mDiff-windows-x64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-x64.zip) | **Portable Windows x64 Release (Zero Admin Rights Required).** Unrestricted 0777 archive. Extract anywhere and run `mDiff.exe`. |
+| **`mDiff-internal-web-deployment.tar.gz`** | **Web Tarball** | [**`mDiff-internal-web-deployment.tar.gz`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.tar.gz) | **Browser Access & Update Feed Server.** Includes `version.json` update feed. Deployed on `bglocp-installer` (`http://10.10.84.22:8097`). |
+| **`mDiff-macOS-arm64.zip`** | **Standalone App** | [**`mDiff-macOS-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-macOS-arm64.zip) | Apple Silicon macOS application (`mDiff.app`). |
 
 ---
 

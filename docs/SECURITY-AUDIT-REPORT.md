@@ -13,11 +13,12 @@
 
 A comprehensive, defense-in-depth **Second Security Audit** was executed across the mDiff codebase and compiled distribution packages (`v9.0.0`). The audit evaluated the application against modern threat vectors in hybrid desktop/web architectures, specifically addressing the safety of enterprise telecom configuration data, operating system integrity, and supply chain security.
 
-### Key Audit Metrics
+### Key Audit Metrics (v9.0.0 Go-Live Audit — December 3, 2026)
 - **Total Threat Boundaries Analyzed**: 4 primary boundaries (Renderer, Preload Bridge, Main Process, OS Filesystem).
 - **Vulnerabilities Identified & Remediated**: 7 of 7 resolved in source code (1 Critical, 2 High, 2 Medium, 2 Low).
-- **Open High or Critical Vulnerabilities**: **0 (Zero)**.
-- **Automated Security & Regression Tests**: **100 of 100 tests passing cleanly (100% pass rate)**.
+- **Open High or Critical Vulnerabilities**: **0 (Zero)** (`npm audit --omit=dev`: 0 vulnerabilities).
+- **Automated Security & Regression Tests**: **116 of 116 tests passing cleanly (100% pass rate)**.
+- **Update & External URL Hardening**: `app:check-updates`, `app:download-and-install-update`, and `system:open-external` strictly enforce `http://`/`https://` scheme validation, 2.5s–120s `AbortController` timeouts, and filename sanitization (`[^a-zA-Z0-9._-]`) before invoking `shell.openPath`.
 - **Data Privacy & Exfiltration Risk**: **Zero (Air-Gapped / No Telemetry / Local-Only Memory Computation)**.
 - **Safe Deletion Controls**: **Cryptographically bounded, path-traversal immune file deletion with mandatory user confirmation modal and optional safety backups**.
 

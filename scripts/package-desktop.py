@@ -11,7 +11,7 @@ def clean_zip_folder(src_dir, zip_path, root_prefix=''):
         os.remove(zip_path)
     print(f"Creating {os.path.basename(zip_path)} from {src_dir}...")
     written_dirs = set()
-    with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         if root_prefix:
             norm_root = root_prefix.replace('\\', '/').strip('/') + '/'
             zi_root = zipfile.ZipInfo(norm_root)
@@ -58,7 +58,7 @@ if __name__ == '__main__':
     mac_asar = os.path.join(RELEASE_DIR, 'mac-arm64', 'mDiff.app', 'Contents', 'Resources', 'app.asar')
     ico_src = os.path.join(REPO_DIR, 'public', 'icon.ico')
     png_src = os.path.join(REPO_DIR, 'public', 'icon.png')
-    for target in ['win-unpacked', 'win-arm64-unpacked']:
+    for target in ['win-unpacked']:
         tdir = os.path.join(RELEASE_DIR, target)
         rdir = os.path.join(tdir, 'resources')
         if os.path.exists(tdir) and os.path.exists(rdir):
@@ -70,6 +70,15 @@ if __name__ == '__main__':
             if os.path.exists(png_src):
                 shutil.copyfile(png_src, os.path.join(rdir, 'icon.png'))
                 shutil.copyfile(png_src, os.path.join(tdir, 'icon.png'))
+            # Strip non-English Chromium locale .pak files (~40 MB saved)
+            locales_dir = os.path.join(tdir, 'locales')
+            if os.path.isdir(locales_dir):
+                for loc_file in os.listdir(locales_dir):
+                    if loc_file.endswith('.pak') and loc_file not in ('en-US.pak', 'en-GB.pak'):
+                        try:
+                            os.remove(os.path.join(locales_dir, loc_file))
+                        except Exception:
+                            pass
 
     # 0.1 Inject native multi-resolution icon.ico into PE executable resource headers (Group ID 1)
     inject_script = os.path.join(REPO_DIR, 'scripts', 'inject-icon.cjs')
@@ -77,29 +86,18 @@ if __name__ == '__main__':
         print("Injecting native Windows PE executable icons via ResEdit...")
         os.system(f"node {inject_script}")
 
-    # 1. Build NSIS Windows Program Files Installers if makensis is present
+    # 1. Build NSIS Windows x64 Program Files Installer (C:\Program Files\mDiff\)
     makensis_bin = '/opt/homebrew/bin/makensis'
     nsi_script = os.path.join(REPO_DIR, 'scripts', 'installer.nsi')
     if os.path.exists(makensis_bin) and os.path.exists(nsi_script):
         print("Compiling Windows x64 Program Files Setup Installer...")
         os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-9.0.0.exe -DSRCDIR=../release/win-unpacked {nsi_script}")
-        shutil.copyfile(
-            os.path.join(RELEASE_DIR, 'mDiff-Setup-9.0.0.exe'),
-            os.path.join(RELEASE_DIR, 'mDiff-Setup-x64.exe')
-        )
-        print("Compiling Windows arm64 Program Files Setup Installer...")
-        os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-arm64.exe -DSRCDIR=../release/win-arm64-unpacked {nsi_script}")
 
-    # 2. Package Portable Packages
+    # 2. Package Streamlined Portable Archives
     clean_zip_folder(
         os.path.join(RELEASE_DIR, 'win-unpacked'),
         os.path.join(RELEASE_DIR, 'mDiff-windows-x64.zip'),
         'mDiff-windows-x64'
-    )
-    clean_zip_folder(
-        os.path.join(RELEASE_DIR, 'win-arm64-unpacked'),
-        os.path.join(RELEASE_DIR, 'mDiff-windows-arm64.zip'),
-        'mDiff-windows-arm64'
     )
     clean_zip_folder(
         os.path.join(RELEASE_DIR, 'mac-arm64', 'mDiff.app'),
