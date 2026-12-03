@@ -67,18 +67,26 @@ export const LineDetailInspector: React.FC<LineDetailInspectorProps> = ({
         </span>
       </div>
 
-      {/* Main Split Comparison Bar (Beyond Compare Red Stripe + Bold Red Text + Horizontal Scroll) */}
-      <div className="flex-1 flex items-stretch min-h-0 divide-x divide-[#d8d8d8] dark:divide-neutral-800">
-        {/* Left Side Line */}
+      {/* Stacked Vertical Comparison Rows (Beyond Compare 4 Style: 1:1 vertical character alignment + shared horizontal scroll) */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-x-auto overflow-y-hidden diffx-thin-scrollbar">
+        {/* Top Row: Left Side Line */}
         <div
-          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto overflow-y-hidden diffx-thin-scrollbar ${
+          className={`flex-1 flex items-center px-2 min-w-max border-b border-[#e5e5e5] dark:border-neutral-800 ${
             hasDifference ? 'bg-[#fdecec] dark:bg-[#2b1215]' : 'bg-white dark:bg-black'
           }`}
         >
-          <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 select-none flex-shrink-0">
+          <button
+            onClick={onCopyLeftToRight}
+            disabled={!hasDifference || !onCopyLeftToRight}
+            title="Copy line from Left to Right (Alt+Right)"
+            className="mr-1.5 p-0.5 rounded bg-white dark:bg-neutral-900 hover:bg-blue-50 dark:hover:bg-blue-950 text-blue-600 dark:text-blue-400 border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 disabled:pointer-events-none transition flex-shrink-0"
+          >
+            <ArrowRight className="w-3 h-3" />
+          </button>
+          <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 w-8 text-right select-none flex-shrink-0">
             {leftLineNumber !== null ? `${leftLineNumber}:` : '-:'}
           </span>
-          <div className="whitespace-pre min-w-max font-mono font-bold text-xs text-black dark:text-white pr-3">
+          <div className="whitespace-pre font-mono font-bold text-xs text-black dark:text-white pr-4">
             {leftDiff.prefix && <span>{leftDiff.prefix}</span>}
             {leftDiff.diff && (
               <span className="text-[#dc2626] dark:text-[#ff5c5c] font-bold">
@@ -90,36 +98,24 @@ export const LineDetailInspector: React.FC<LineDetailInspectorProps> = ({
           </div>
         </div>
 
-        {/* Center Copy Arrows Gutter */}
-        <div className="flex items-center space-x-1 px-1.5 bg-[#eeeeee] dark:bg-[#111111] flex-shrink-0 select-none h-full">
-          <button
-            onClick={onCopyLeftToRight}
-            disabled={!hasDifference || !onCopyLeftToRight}
-            title="Copy line from Left to Right (Alt+Right)"
-            className="p-1 rounded bg-white dark:bg-neutral-900 hover:bg-blue-50 dark:hover:bg-blue-950 text-blue-600 dark:text-blue-400 border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 disabled:pointer-events-none transition shadow-xs"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+        {/* Bottom Row: Right Side Line */}
+        <div
+          className={`flex-1 flex items-center px-2 min-w-max ${
+            hasDifference ? 'bg-[#fdecec] dark:bg-[#2b1215]' : 'bg-white dark:bg-black'
+          }`}
+        >
           <button
             onClick={onCopyRightToLeft}
             disabled={!hasDifference || !onCopyRightToLeft}
             title="Copy line from Right to Left (Alt+Left)"
-            className="p-1 rounded bg-white dark:bg-neutral-900 hover:bg-purple-50 dark:hover:bg-purple-950 text-purple-600 dark:text-purple-400 border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 disabled:pointer-events-none transition shadow-xs"
+            className="mr-1.5 p-0.5 rounded bg-white dark:bg-neutral-900 hover:bg-purple-50 dark:hover:bg-purple-950 text-purple-600 dark:text-purple-400 border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 disabled:pointer-events-none transition flex-shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3 h-3" />
           </button>
-        </div>
-
-        {/* Right Side Line */}
-        <div
-          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto overflow-y-hidden diffx-thin-scrollbar ${
-            hasDifference ? 'bg-[#fdecec] dark:bg-[#2b1215]' : 'bg-white dark:bg-black'
-          }`}
-        >
-          <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 select-none flex-shrink-0">
+          <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 w-8 text-right select-none flex-shrink-0">
             {rightLineNumber !== null ? `${rightLineNumber}:` : '-:'}
           </span>
-          <div className="whitespace-pre min-w-max font-mono font-bold text-xs text-black dark:text-white pr-3">
+          <div className="whitespace-pre font-mono font-bold text-xs text-black dark:text-white pr-4">
             {rightDiff.prefix && <span>{rightDiff.prefix}</span>}
             {rightDiff.diff && (
               <span className="text-[#dc2626] dark:text-[#ff5c5c] font-bold">

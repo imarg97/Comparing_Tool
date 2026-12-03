@@ -110,7 +110,6 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
   const rawLeftContentRef = useRef<string>('');
   const rawRightContentRef = useRef<string>('');
   const [preFormatStructure, setPreFormatStructure] = useState<boolean>(false);
-  const [ignoreWhitespace, setIgnoreWhitespace] = useState<boolean>(true);
   const [detectedFormatBadge, setDetectedFormatBadge] = useState<string>('');
   const [totalLineCount, setTotalLineCount] = useState<number>(1);
 
@@ -2768,33 +2767,6 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
             <span className="font-semibold text-neutral-800 dark:text-neutral-200">Auto-Structure / Pretty Print</span>
           </label>
 
-          {/* Beyond Compare style Ignore Whitespace toggle */}
-          <label
-            className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer shadow-xs select-none hover:bg-neutral-50 dark:hover:bg-neutral-800"
-            title="Ignore leading/trailing whitespace differences (Beyond Compare default)"
-          >
-            <input
-              type="checkbox"
-              checked={ignoreWhitespace}
-              onChange={(e) => setIgnoreWhitespace(e.target.checked)}
-              className="rounded border-neutral-400 text-blue-600 focus:ring-0 cursor-pointer w-3.5 h-3.5"
-            />
-            <span className="text-neutral-800 dark:text-neutral-200">Ignore Whitespace</span>
-          </label>
-
-          {(leftPath || rightPath) && (
-            <span
-              className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
-                diffChunks.length > 0
-                  ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800'
-                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-              }`}
-              title="Total difference sections detected"
-            >
-              {diffChunks.length} diff section{diffChunks.length === 1 ? '' : 's'}
-            </span>
-          )}
-
           {detectedFormatBadge && preFormatStructure && (
             <span
               className="flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
@@ -3210,7 +3182,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 maxComputationTime: 3000, // Bounded 3s advanced diff computation for fast + accurate alignment on large XML/config files
                 diffAlgorithm: 'advanced',
                 experimental: { showMoves: false },
-                ignoreTrimWhitespace: ignoreWhitespace,
+                ignoreTrimWhitespace: true,
                 hideUnchangedRegions: { enabled: false },
               } as any}
             />

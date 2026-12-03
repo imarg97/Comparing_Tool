@@ -117,10 +117,8 @@ export function matchEntries(
     });
   }
 
-  // Sort flat list alphabetically by relative path using natural numeric order
-  flatList.sort((a, b) =>
-    a.relativePath.localeCompare(b.relativePath, undefined, { numeric: true, sensitivity: 'base' })
-  );
+  // Sort flat list alphabetically by relative path
+  flatList.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 
   // Build Tree
   const tree = buildHierarchy(flatList);

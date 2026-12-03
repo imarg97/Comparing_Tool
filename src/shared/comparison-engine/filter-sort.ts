@@ -124,18 +124,16 @@ export function sortEntries(entries: ComparisonEntry[], options: SortOptions): C
     }
 
     let diff = 0;
-    const natCompare = (x: string, y: string) =>
-      x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
     switch (options.field) {
       case 'name':
-        diff = natCompare(a.name, b.name);
+        diff = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
         break;
       case 'path':
-        diff = natCompare(a.relativePath, b.relativePath);
+        diff = a.relativePath.localeCompare(b.relativePath, undefined, { numeric: true, sensitivity: 'base' });
         break;
       case 'status':
         diff = statusRank[a.status] - statusRank[b.status];
-        if (diff === 0) diff = natCompare(a.relativePath, b.relativePath);
+        if (diff === 0) diff = a.relativePath.localeCompare(b.relativePath, undefined, { numeric: true, sensitivity: 'base' });
         break;
       case 'size': {
         const aSize = Math.max(a.left.size, a.right.size);
