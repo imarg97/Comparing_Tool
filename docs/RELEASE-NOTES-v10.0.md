@@ -22,8 +22,9 @@
 ### C. Proportional Left Overview Map
 - **Minute Visual Detail**: `DiffOverviewMap` now renders proportional **left-half** bars for left-only lines, **right-half** bars for right-only lines, and **full-width** bars for modified blocks, with crisp `2px` ticks so every single-line difference is visible at a glance.
 
-### D. Indentation Noise Suppression & Reliable Drag-and-Drop
-- **Zero Bogus Indentation Blocks**: Enabled `ignoreTrimWhitespace: true` by default so leading/trailing whitespace differences no longer turn hundreds of identical lines red or blue.
+### D. Indentation Noise Suppression, Natural Sorting & Reliable Drag-and-Drop
+- **Zero Bogus Indentation Blocks & Ignore Whitespace Toggle**: Enabled `ignoreTrimWhitespace: true` by default (with a one-click **Ignore Whitespace** toggle in **Config & XML Compare**) plus a **`N diff section(s)`** counter badge matching Beyond Compare 4's difference section readout.
+- **Natural Numeric Folder Sorting**: Upgraded `filter-sort.ts` and `matcher.ts` to use natural numeric sorting (`numeric: true, sensitivity: 'base'`) with folders-first ordering so items like `CRDLDB-1`, `CRDLDB-2`, `CRDLDB-10` sort in human order (`1, 2, 10`).
 - **Capture-Phase Drag-and-Drop**: Added `onDragOverCapture` / `onDropCapture` handlers and safe directory-drop error handling across **Text Compare** and **Config & XML Compare** so dragging files works over both empty panes and active editors.
 
 ---
