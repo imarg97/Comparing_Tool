@@ -1,7 +1,7 @@
 # mDiff — Comprehensive User Guide & How-to-Use Manual
 
 **Application**: mDiff (Mavenir Diff) Comparison Suite  
-**Version**: `v8.5.0`  
+**Version**: `v9.0.0`  
 **Platforms**: Web (`http://10.10.84.22:8097`), Windows 10/11 (`mDiff.exe`), macOS (`mDiff.app`)  
 **Design Standard**: Beyond Compare Enterprise Fidelity & Visual Parity  
 
@@ -12,9 +12,9 @@
 **mDiff** is an enterprise-grade, high-performance file, directory, and structured configuration comparison suite built for telecom network engineers, system administrators, and software developers. 
 
 mDiff combines:
-- **Intelligent Multi-Language Understanding & Auto-Structuring (v8.5.0)**: Intelligently identifies and structures XML, JSON, YAML, HTML, and SQL files containing embedded XML/JSON literals (such as `Normalization_Changes_*.sql`). Expands single-line XML in SQL into 50+ indented lines matching Notepad++ XML Tools (`Ctrl+Alt+Shift+A`). Displays a live detected format badge in the toolbar.
-- **Home Dashboard Session Reset & Fresh Workspace (v8.5.0)**: Closing tabs completely purges session paths; clicking any launcher tile under "New" opens a clean, fresh comparison workspace without resurrecting closed files.
-- **Per-Line Diff Gutter Transfer Flexibility (v8.5.0)**: Transfer specific single lines (e.g. line 137) or selected ranges with gutter arrows, instant visual pulse feedback, and zero scroll jump.
+- **Intelligent Multi-Language Understanding & Auto-Structuring (v9.0.0)**: Intelligently identifies and structures XML, JSON, YAML, HTML, and SQL files containing embedded XML/JSON literals (such as `Normalization_Changes_*.sql`). Expands single-line XML in SQL into 50+ indented lines matching Notepad++ XML Tools (`Ctrl+Alt+Shift+A`). Displays a live detected format badge in the toolbar.
+- **Home Dashboard Session Reset & Fresh Workspace (v9.0.0)**: Closing tabs completely purges session paths; clicking any launcher tile under "New" opens a clean, fresh comparison workspace without resurrecting closed files.
+- **Per-Line Diff Gutter Transfer Flexibility (v9.0.0)**: Transfer specific single lines (e.g. line 137) or selected ranges with gutter arrows, instant visual pulse feedback, and zero scroll jump.
 - **Diff Overview Map Smooth Dragging & Freeform Navigation**: The far-left vertical minimap bar allows freeform dragging and clicking without snapping to diff chunks. It reflects the exact visible viewport (`visibleStartLine` to `visibleEndLine`) in real time, while individual diff markers can be clicked directly to jump.
 - **Precision Aligned Line Details Inspector (v7.0.0)**: In both Text and Structured Compare, the bottom split inspection bar accurately matches lines between Left and Right across gaps and insertions, displaying green **"Lines identical"** status without false differences in unchanged sections.
 - **Zero Timeout Full XML/Config Diff Computation (v7.0.0)**: Guarantees 100% full diff computation without premature timeout on massive telecom configuration files.
@@ -42,7 +42,7 @@ Upon launching mDiff, the top bar presents the **Beyond Compare Session Tab Bar*
 
 ```
 +-------------------------------------------------------------------------------------------------------+
-| mDiff v8.5.0  [📁 IMC_31_0_Mexico_site3 <-> IMC_11_0_29_0 ✕]  [📄 values.yaml ✕]  [+]   [-] 100% [+]  |
+| mDiff v9.0.0  [📁 IMC_31_0_Mexico_site3 <-> IMC_11_0_29_0 ✕]  [📄 values.yaml ✕]  [+]   [-] 100% [+]  |
 +-------------------------------------------------------------------------------------------------------+
 ```
 
@@ -170,10 +170,10 @@ Designed for entire directory trees, firmware bundles, and release folders.
 
 ## 5. Enterprise Installation & Microsoft Intune Deployment
 
-### A. Windows Program Files Setup (`mDiff-Setup-8.5.0.exe` / `mDiff-Setup-x64.exe`)
+### A. Windows Program Files Setup (`mDiff-Setup-9.0.0.exe` / `mDiff-Setup-x64.exe`)
 For corporate laptop deployment through Microsoft Intune / SCCM / Company Portal:
 1. **Interactive Installation**:
-   - Double-click `mDiff-Setup-8.5.0.exe` or `mDiff-Setup-x64.exe`.
+   - Double-click `mDiff-Setup-9.0.0.exe` or `mDiff-Setup-x64.exe`.
    - The installer installs cleanly into **`C:\Program Files\mDiff\`**.
    - Generates and installs a dedicated uninstaller: **`C:\Program Files\mDiff\Uninstall mDiff.exe`**.
    - Creates Start Menu entries (`mDiff` and `Uninstall mDiff`) and a Desktop shortcut.
@@ -181,7 +181,7 @@ For corporate laptop deployment through Microsoft Intune / SCCM / Company Portal
 2. **Silent Enterprise Installation (Intune / Company Portal / SCCM)**:
    - Silent Install command:
      ```cmd
-     mDiff-Setup-8.5.0.exe /S
+     mDiff-Setup-9.0.0.exe /S
      ```
    - Silent Uninstall command:
      ```cmd

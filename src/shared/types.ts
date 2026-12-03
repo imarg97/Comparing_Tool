@@ -214,12 +214,25 @@ export interface DiffxPreloadAPI {
   // Structured Compare
   compareStructured: (request: StructuredDiffRequest) => Promise<StructuredDiffResult>;
 
-  // System
+  // System & Updates
   openInSystemExplorer: (targetPath: string) => Promise<boolean>;
+  openExternalUrl?: (url: string) => Promise<boolean>;
+  checkForUpdates?: (feedUrl?: string) => Promise<UpdateCheckResult>;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
   isBrowser?: boolean;
   onMenuCommand?: (callback: (channel: string) => void) => () => void;
+}
+
+export interface UpdateCheckResult {
+  updateAvailable: boolean;
+  currentVersion: string;
+  latestVersion: string;
+  releaseNotes?: string;
+  downloadUrl?: string;
+  publishedAt?: string;
+  source?: 'internal' | 'github' | 'offline';
+  error?: string;
 }
 
 declare global {

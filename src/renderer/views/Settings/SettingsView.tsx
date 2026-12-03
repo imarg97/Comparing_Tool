@@ -3,14 +3,18 @@ import {
   Settings,
   Check,
   Save,
+  RefreshCw,
 } from 'lucide-react';
-import { AppSettings } from '@shared/types.js';
+import { AppSettings, UpdateCheckResult } from '@shared/types.js';
 
 interface SettingsViewProps {
   settings: AppSettings;
   onUpdateSettings: (newSettings: AppSettings) => void;
   onClearHistory: () => void;
   onUpdateStatus: (text: string) => void;
+  updateInfo?: UpdateCheckResult | null;
+  isCheckingUpdates?: boolean;
+  onCheckForUpdates?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -18,6 +22,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onClearHistory,
   onUpdateStatus,
+  updateInfo,
+  isCheckingUpdates = false,
+  onCheckForUpdates,
 }) => {
   const [localSettings, setLocalSettings] = useState<AppSettings>(settings);
   const [ignorePatternsText, setIgnorePatternsText] = useState(
@@ -198,18 +205,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* 4. About & System Information */}
-        <div className="bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-800 rounded-lg p-4 space-y-2">
-          <h3 className="font-semibold text-xs uppercase tracking-wider text-neutral-500">
-            About mDiff
-          </h3>
+        <div className="bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-800 rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-xs uppercase tracking-wider text-neutral-500">
+              About mDiff
+            </h3>
+            {updateInfo?.updateAvailable && (
+              <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Update Available (v{updateInfo.latestVersion})</span>
+              </span>
+            )}
+          </div>
           <div className="flex items-center justify-between text-xs">
             <div>
               <span className="font-medium text-neutral-900 dark:text-white">mDiff Comparison Suite</span>
               <span className="text-neutral-500 block text-[11px] mt-0.5">Mavenir Internal Release • Developed by im_arg</span>
             </div>
-            <span className="px-2 py-0.5 rounded font-mono text-[11px] font-semibold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-              v8.5.0
-            </span>
+            <div className="flex items-center space-x-2">
+              <span className="px-2 py-0.5 rounded font-mono text-[11px] font-semibold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                v9.0.0
+              </span>
+              {onCheckForUpdates && (
+                <button
+                  onClick={onCheckForUpdates}
+                  disabled={isCheckingUpdates}
+                  className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${updateInfo?.updateAvailable ? 'text-emerald-500' : 'text-blue-500'} ${isCheckingUpdates ? 'animate-spin' : ''}`} />
+                  <span>{isCheckingUpdates ? 'Checking...' : 'Check for Updates'}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

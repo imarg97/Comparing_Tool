@@ -4,12 +4,13 @@ import { StatusBar } from './components/StatusBar.js';
 import { ConfirmModal, ConfirmModalConfig } from './components/ConfirmModal.js';
 import { ShortcutsModal } from './components/ShortcutsModal.js';
 import { WebFolderNoticeModal } from './components/WebFolderNoticeModal.js';
+import { UpdateModal } from './components/UpdateModal.js';
 import { FolderCompareView } from './views/FolderCompare/FolderCompareView.js';
 import { TextCompareView } from './views/TextCompare/TextCompareView.js';
 import { StructuredCompareView } from './views/StructuredCompare/StructuredCompareView.js';
 import { HomeView } from './views/Home/HomeView.js';
 import { SettingsView } from './views/Settings/SettingsView.js';
-import { AppSettings, RecentComparison, SessionTab } from '@shared/types.js';
+import { AppSettings, RecentComparison, SessionTab, UpdateCheckResult } from '@shared/types.js';
 import { isBrowserEnvironment } from './utils/browser-api.js';
 
 export const App: React.FC = () => {
@@ -95,6 +96,50 @@ export const App: React.FC = () => {
   });
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [webFolderModalOpen, setWebFolderModalOpen] = useState(false);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [updateFeedUrl, setUpdateFeedUrl] = useState<string>(() => {
+    try {
+      return localStorage.getItem('mdiff_update_feed') || 'http://10.10.84.22:8097/version.json';
+    } catch {
+      return 'http://10.10.84.22:8097/version.json';
+    }
+  });
+
+  const handleUpdateFeedUrl = (url: string) => {
+    setUpdateFeedUrl(url);
+    try {
+      localStorage.setItem('mdiff_update_feed', url);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCheckForUpdates = async (silentOnUpToDate: boolean = false) => {
+    if (!window.diffxAPI?.checkForUpdates) return;
+    setIsCheckingUpdates(true);
+    try {
+      const res = await window.diffxAPI.checkForUpdates(updateFeedUrl);
+      setUpdateInfo(res);
+      if (res.updateAvailable) {
+        setUpdateModalOpen(true);
+      } else if (!silentOnUpToDate) {
+        setUpdateModalOpen(true);
+      }
+    } catch {
+      // ignore offline check failures
+    } finally {
+      setIsCheckingUpdates(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleCheckForUpdates(true);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleSelectTab = (tab: NavigationTab, options?: { fresh?: boolean }) => {
     if (tab === 'folder' && isWeb) {
@@ -562,6 +607,11 @@ export const App: React.FC = () => {
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
         onResetZoom={handleResetZoom}
+        updateAvailable={Boolean(updateInfo?.updateAvailable)}
+        onOpenUpdates={() => {
+          setUpdateModalOpen(true);
+          handleCheckForUpdates(false);
+        }}
       />
 
       {/* Main Workspace Body */}
@@ -648,6 +698,12 @@ export const App: React.FC = () => {
             onUpdateSettings={setSettings}
             onClearHistory={handleClearRecent}
             onUpdateStatus={handleUpdateStatus}
+            updateInfo={updateInfo}
+            isCheckingUpdates={isCheckingUpdates}
+            onCheckForUpdates={() => {
+              setUpdateModalOpen(true);
+              handleCheckForUpdates(false);
+            }}
           />
         )}
       </main>
@@ -686,6 +742,17 @@ export const App: React.FC = () => {
           setWebFolderModalOpen(false);
           setActiveTab(tab);
         }}
+      />
+
+      {/* Software Update Modal */}
+      <UpdateModal
+        isOpen={updateModalOpen}
+        onClose={() => setUpdateModalOpen(false)}
+        updateInfo={updateInfo}
+        isChecking={isCheckingUpdates}
+        feedUrl={updateFeedUrl}
+        onUpdateFeedUrl={handleUpdateFeedUrl}
+        onCheckNow={() => handleCheckForUpdates(false)}
       />
     </div>
   );

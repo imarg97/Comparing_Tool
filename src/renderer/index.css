@@ -344,6 +344,31 @@
   background-color: transparent !important;
 }
 
+/* Thin Horizontal Scrollbar for Line Inspection */
+.diffx-thin-scrollbar::-webkit-scrollbar {
+  height: 5px;
+}
+.diffx-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.diffx-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 3px;
+}
+.diffx-thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.85);
+}
+
+/* Blue highlight for indentation / whitespace-only differences */
+.diffx-whitespace-diff-line {
+  background-color: rgba(37, 99, 235, 0.14) !important;
+  border-left: 2px solid #2563eb !important;
+}
+.dark .diffx-whitespace-diff-line {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  border-left: 2px solid #3b82f6 !important;
+}
+
 @keyframes diffx-copy-pulse {
   0% {
     background-color: #facc15;

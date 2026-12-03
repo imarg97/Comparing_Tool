@@ -1,8 +1,10 @@
 import os
+import json
 import shutil
 import tarfile
 import zipfile
 import stat
+from datetime import datetime
 
 REPO_DIR = '/Users/anuabhi/.gemini/antigravity/scratch/diffx'
 DEPLOY_DIR = os.path.join(REPO_DIR, 'deploy')
@@ -18,6 +20,28 @@ if os.path.isdir(ROOT_DIST):
     if os.path.exists(DEPLOY_DIST):
         shutil.rmtree(DEPLOY_DIST)
     shutil.copytree(ROOT_DIST, DEPLOY_DIST)
+
+# Write version.json manifest for in-app Check for Updates feed
+with open(os.path.join(REPO_DIR, 'package.json'), 'r', encoding='utf-8') as pf:
+    pkg_version = json.load(pf).get('version', '9.0.0')
+
+version_manifest = {
+    'version': pkg_version,
+    'publishedAt': datetime.now().strftime('%Y-%m-%d'),
+    'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
+    'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',
+    'releaseNotes': (
+        f'mDiff v{pkg_version} Enterprise Release:\n'
+        '- In-app Check for Updates + automatic update pop-up\n'
+        '- Direct text paste (Ctrl+V) & inline editing on empty panes\n'
+        '- Line Inspection horizontal scrollbar for long lines\n'
+        '- Blue (indentation/whitespace) vs Red (content) diff overview & editor highlights\n'
+        '- Compact gutter & line number margins'
+    ),
+}
+os.makedirs(DEPLOY_DIST, exist_ok=True)
+with open(os.path.join(DEPLOY_DIST, 'version.json'), 'w', encoding='utf-8') as vf:
+    json.dump(version_manifest, vf, indent=2)
 
 # Clean out any .DS_Store or ._* files in deploy directory
 for root, dirs, files in os.walk(DEPLOY_DIR):

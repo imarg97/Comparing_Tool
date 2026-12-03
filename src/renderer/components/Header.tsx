@@ -77,6 +77,8 @@ export interface HeaderProps {
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   onResetZoom?: () => void;
+  updateAvailable?: boolean;
+  onOpenUpdates?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -95,6 +97,8 @@ export const Header: React.FC<HeaderProps> = ({
   onZoomIn,
   onZoomOut,
   onResetZoom,
+  updateAvailable = false,
+  onOpenUpdates,
 }) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const menuBarRef = useRef<HTMLDivElement>(null);
@@ -146,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
               mDiff
             </span>
             <span className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-              v8.5.0
+              v9.0.0
             </span>
             <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-normal">
               • {tabLabels[activeTab]}
@@ -465,11 +469,17 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="relative">
             <button
               onClick={() => handleMenuClick('help')}
-              className={`px-2 py-0.5 rounded hover:bg-[#d6d6d6] dark:hover:bg-neutral-800 transition ${
+              className={`px-2 py-0.5 rounded hover:bg-[#d6d6d6] dark:hover:bg-neutral-800 transition flex items-center space-x-1 ${
                 activeMenu === 'help' ? 'bg-[#d6d6d6] dark:bg-neutral-800 font-semibold' : ''
               }`}
             >
-              Help
+              <span>Help</span>
+              {updateAvailable && (
+                <span
+                  className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
+                  title="Software update available"
+                />
+              )}
             </button>
             {activeMenu === 'help' && (
               <div className="absolute left-0 top-full mt-0.5 w-64 bg-white dark:bg-[#141414] border border-[#b8b8b8] dark:border-neutral-800 rounded shadow-lg py-1 text-xs z-50">
@@ -516,9 +526,24 @@ export const Header: React.FC<HeaderProps> = ({
                   </span>
                 </button>
 
+                <button
+                  onClick={() => handleAction(() => onOpenUpdates?.())}
+                  className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
+                >
+                  <span className="flex items-center space-x-2">
+                    <RefreshCw className={`w-3.5 h-3.5 ${updateAvailable ? 'text-emerald-500' : 'text-blue-500'}`} />
+                    <span>Check for Updates...</span>
+                  </span>
+                  {updateAvailable && (
+                    <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40">
+                      Available
+                    </span>
+                  )}
+                </button>
+
                 <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
                 <div className="px-3 py-1.5 text-[11px] text-neutral-500">
-                  mDiff Comparison Suite v8.5.0<br />
+                  mDiff Comparison Suite v9.0.0<br />
                   Mavenir Internal Release • Developed by im_arg
                 </div>
               </div>

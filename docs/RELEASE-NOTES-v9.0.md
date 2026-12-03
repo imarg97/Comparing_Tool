@@ -1,0 +1,61 @@
+# mDiff v9.0.0 Release & Delivery Dossier
+
+**Release Version**: `v9.0.0`  
+**Release Tag**: `v9.0.0`  
+**Application Name**: **mDiff** (Mavenir Diff Comparison Suite)  
+**Date**: December 3, 2026  
+**Author**: im_arg  
+**Target Environments**: Windows 10/11 Enterprise (`mDiff.exe`), macOS (`mDiff.app`), and Mavenir Lab Web Server (`http://10.10.84.22:8097`)  
+
+---
+
+## 1. What's New in v9.0.0
+
+### A. Enterprise Software Update Center & Automated Release Pipeline (Zero-WhatsApp Delivery)
+- **In-App Check for Updates & Auto Pop-Up**:
+  - Added **Check for Updates...** directly inside the **Help** menu and **Preferences -> About mDiff** section.
+  - Displays a **green status indicator dot / badge** whenever a newer version is published on the internal update feed (`http://10.10.84.22:8097/version.json`) or configured feed URL.
+  - Automatically checks on startup (non-blocking 2.5s timeout; silent when offline/air-gapped) and pops up the **Software Update Center** modal with release notes and a direct 1-click download link.
+- **Automated CI/CD & 1-Command Internal Publish**:
+  - Added `.github/workflows/release.yml` to automatically run `npm test`, `npm run lint`, compile Windows/Web/PDF artifacts, and publish GitHub Releases on any `v*` tag push.
+  - Added `scripts/publish-internal.sh` and `version.json` manifest generation in `scripts/package-web.py` so updates deploy directly from build to `http://10.10.84.22:8097` without manual WhatsApp/SharePoint transfers.
+
+### B. Direct Text Paste & Inline Editing on Empty Panes
+- **Paste Text Without Creating Files**: On empty Left or Right panes in both **Text Compare** and **Config & XML Compare**, users can now press **`Ctrl+V`** directly or click **`Paste / Type Text`** to paste snippets from Notepad++ or any application straight into the side-by-side comparison editor.
+- **Auto-Structure on Paste**: Pasted XML, JSON, YAML, HTML, or SQL-embedded XML payloads are automatically formatted when **Auto-Structure / Pretty Print** is enabled.
+
+### C. Line Inspection Horizontal Scrollbar
+- **Full-Line Horizontal Scrolling**: Removed text truncation (`truncate`) inside the bottom **Line Inspection** bar and added a clean horizontal scrollbar (`overflow-x-auto`) on both Left and Right panes so long lines (e.g. ECR container image tags) can be scrolled and inspected with inline character diff highlighting intact.
+
+### D. Indentation (Blue) vs Content Diff (Red) & Compact Margins
+- **Accurate Visual Differentiation**: `normalizeLineChanges` now inspects line models to detect pure indentation/whitespace-only differences (`isWhitespaceOnly`).
+  - **Blue (`#2563eb`)**: Indentation / whitespace-only differences on both the left vertical **Diff Overview Map** and editor line highlights.
+  - **Red (`#dc2626`)**: Content modifications, insertions, and deletions.
+- **Compact Gutter & Line Numbers**: Reduced excessive margin spacing (`lineDecorationsWidth: 8`, dynamic `lineNumbersMinChars`, `folding: false`, and `w-3.5` overview map) for cleaner side-by-side code visibility without overlapping icons.
+
+---
+
+## 2. Release Artifacts & Distribution Packages (`v9.0.0`)
+
+| Package File | Size | Format | Direct Clickable Local Link | Purpose & IT Guidance |
+| :--- | :---: | :---: | :--- | :--- |
+| **`mDiff-Setup-9.0.0.exe`** | **96 MB** | **NSIS Setup** | [**`mDiff-Setup-9.0.0.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-9.0.0.exe) | **Official Enterprise Installer.** Installs to `C:\Program Files\mDiff\`. Creates `Uninstall mDiff.exe` and registers in Windows Registry. Supports silent install (`/S`) for **Microsoft Intune / Mavenir Company Portal**. |
+| **`mDiff-Setup-x64.exe`** | **96 MB** | **NSIS Setup** | [**`mDiff-Setup-x64.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-x64.exe) | Standard IT naming identical to `mDiff-Setup-9.0.0.exe`. |
+| **`mDiff-Setup-arm64.exe`** | **91 MB** | **NSIS Setup** | [**`mDiff-Setup-arm64.exe`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-Setup-arm64.exe) | Windows ARM64 NSIS Installer. |
+| **`mDiff-windows-x64.zip`** | **406 MB** | **Portable Zip** | [**`mDiff-windows-x64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-x64.zip) | **Canonical Portable Windows x64 Release (Zero Admin Rights Required).** Unrestricted 0777 archive. Extract anywhere and run `mDiff.exe`. |
+| **`mDiff-windows-arm64.zip`** | **419 MB** | **Portable Zip** | [**`mDiff-windows-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-windows-arm64.zip) | Portable Windows ARM64 archive. |
+| **`mDiff-internal-web-deployment.tar.gz`** | **1.5 MB** | **Web Tarball** | [**`mDiff-internal-web-deployment.tar.gz`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.tar.gz) | **Browser Access over Mavenir VPN.** Includes `version.json` update feed. Deployed on `bglocp-installer` (`http://10.10.84.22:8097`). |
+| **`mDiff-internal-web-deployment.zip`** | **5.1 MB** | **Web Zip** | [**`mDiff-internal-web-deployment.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-internal-web-deployment.zip) | Windows/ZIP format of the internal web deployment bundle. |
+| **`mDiff-macOS-arm64.zip`** | **514 MB** | **Standalone App** | [**`mDiff-macOS-arm64.zip`**](file:///Users/anuabhi/.gemini/antigravity/scratch/diffx/release/mDiff-macOS-arm64.zip) | Apple Silicon macOS application (`mDiff.app`). |
+
+---
+
+## 3. Verification & Compliance Checklist
+
+- [x] In-app Update Center (`Check for Updates...`), green update badge, startup pop-up, and `version.json` manifest verified.
+- [x] GitHub Actions CI/CD release pipeline (`.github/workflows/release.yml`) and 1-command internal publisher (`scripts/publish-internal.sh`) added.
+- [x] Direct clipboard paste (`Ctrl+V`) and `Paste / Type Text` verified on empty Text & Config Compare panes.
+- [x] Line Inspection horizontal scrolling verified for long lines without truncation.
+- [x] Indentation-only (Blue) vs Content (Red) differentiation verified in `DiffOverviewMap` and editor highlights.
+- [x] Compact gutter & line number margins verified without icon/text overlap.
+- [x] 100% test suite pass rate and 0 TypeScript errors.

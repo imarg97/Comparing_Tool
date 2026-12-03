@@ -104,6 +104,12 @@ const api = {
   openInSystemExplorer: (targetPath) =>
     ipcRenderer.invoke('system:open-explorer', targetPath),
 
+  openExternalUrl: (url) =>
+    ipcRenderer.invoke('system:open-external', url),
+
+  checkForUpdates: (feedUrl) =>
+    ipcRenderer.invoke('app:check-updates', feedUrl),
+
   getAppVersion: () => ipcRenderer.invoke('app:version'),
   getPlatform: () => ipcRenderer.invoke('app:platform'),
 

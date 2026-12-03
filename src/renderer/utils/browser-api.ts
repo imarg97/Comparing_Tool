@@ -505,7 +505,53 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
     },
 
     openInSystemExplorer: async () => true,
-    getAppVersion: async () => '3.7.0 (Security Hardened Web Release)',
+    openExternalUrl: async (url: string) => {
+      if (typeof window !== 'undefined' && (url.startsWith('http://') || url.startsWith('https://'))) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return true;
+      }
+      return false;
+    },
+    checkForUpdates: async (feedUrl?: string) => {
+      const currentVersion = '9.0.0';
+      const targetUrl = feedUrl || './version.json';
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 2500);
+        const resp = await fetch(targetUrl, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(tid);
+        if (!resp.ok) {
+          return { updateAvailable: false, currentVersion, latestVersion: currentVersion, source: 'offline' as const, error: `HTTP ${resp.status}` };
+        }
+        const data = await resp.json();
+        const latest = String(data.version || currentVersion).replace(/^v/i, '');
+        const pa = latest.split('.').map((n: string) => parseInt(n, 10) || 0);
+        const pb = currentVersion.split('.').map((n: string) => parseInt(n, 10) || 0);
+        let newer = false;
+        for (let i = 0; i < 3; i++) {
+          if ((pa[i] || 0) > (pb[i] || 0)) { newer = true; break; }
+          if ((pa[i] || 0) < (pb[i] || 0)) break;
+        }
+        return {
+          updateAvailable: newer,
+          currentVersion,
+          latestVersion: latest,
+          releaseNotes: data.releaseNotes || '',
+          downloadUrl: data.downloadUrl || 'http://10.10.84.22:8097',
+          publishedAt: data.publishedAt || '',
+          source: 'internal' as const,
+        };
+      } catch (err: unknown) {
+        return {
+          updateAvailable: false,
+          currentVersion,
+          latestVersion: currentVersion,
+          source: 'offline' as const,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    },
+    getAppVersion: async () => '9.0.0',
     getPlatform: async () => 'browser',
     isBrowser: true,
   };

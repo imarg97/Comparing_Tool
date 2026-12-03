@@ -104,17 +104,17 @@ export const DiffOverviewMap: React.FC<DiffOverviewMapProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      title="Comparison Overview Map • Drag or click to scroll smoothly, click diff ticks to jump"
-      className="w-5 h-full bg-[#f8f8f8] dark:bg-black border-r border-[#d4d4d4] dark:border-neutral-800 flex-shrink-0 relative select-none cursor-pointer overflow-hidden touch-none"
+      title="Comparison Overview Map • Red = Content Diff, Blue = Indentation/Whitespace Diff"
+      className="w-3.5 h-full bg-[#f8f8f8] dark:bg-black border-r border-[#d4d4d4] dark:border-neutral-800 flex-shrink-0 relative select-none cursor-pointer overflow-hidden touch-none"
     >
       {/* Subtle guide line */}
       <div className="absolute top-0 bottom-0 left-1/2 w-px bg-neutral-200/60 dark:bg-neutral-800 pointer-events-none" />
 
-      {/* Difference markers (Beyond Compare exact visual fidelity) */}
+      {/* Difference markers (Red = content diff, Blue = indentation/whitespace diff) */}
       {chunks.map((chunk) => {
         const isLeftGap = chunk.originalEnd === 0 || chunk.originalStart === 0;
         const isRightGap = chunk.modifiedEnd === 0 || chunk.modifiedStart === 0;
-        const isAlignmentGap = Boolean(chunk.isAlignmentGap || chunk.isWhitespaceOnly || isLeftGap || isRightGap);
+        const isIndentationOnly = Boolean(chunk.isWhitespaceOnly);
 
         let start = 1;
         let count = 1;
@@ -167,13 +167,13 @@ export const DiffOverviewMap: React.FC<DiffOverviewMapProps> = ({
               minHeight: isSingleLine ? '3px' : '6px',
             }}
             className={`absolute left-0.5 right-0.5 ${
-              isAlignmentGap
-                ? 'bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6]' // Blue line for indentation / alignment gaps
-                : 'bg-[#dc2626] hover:bg-[#b91c1c] dark:bg-[#ef4444]' // Red tick or solid bar for text diff
+              isIndentationOnly
+                ? 'bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6]' // Blue line for indentation / whitespace-only diff
+                : 'bg-[#dc2626] hover:bg-[#b91c1c] dark:bg-[#ef4444]' // Red tick or solid bar for content diff
             } cursor-pointer transition-colors shadow-2xs z-10 before:absolute before:-inset-y-1 before:inset-x-0`}
             title={
-              isAlignmentGap
-                ? `Indentation / Alignment Gap: lines ${start}–${end} (Click to jump)`
+              isIndentationOnly
+                ? `Indentation / Whitespace Diff: lines ${start}–${end} (Click to jump)`
                 : isSingleLine
                 ? `Difference: line ${start} (Click to jump)`
                 : `Diff Cluster: lines ${start}–${end} (${count} lines) (Click to jump)`

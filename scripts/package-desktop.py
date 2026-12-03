@@ -82,9 +82,9 @@ if __name__ == '__main__':
     nsi_script = os.path.join(REPO_DIR, 'scripts', 'installer.nsi')
     if os.path.exists(makensis_bin) and os.path.exists(nsi_script):
         print("Compiling Windows x64 Program Files Setup Installer...")
-        os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-8.5.0.exe -DSRCDIR=../release/win-unpacked {nsi_script}")
+        os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-9.0.0.exe -DSRCDIR=../release/win-unpacked {nsi_script}")
         shutil.copyfile(
-            os.path.join(RELEASE_DIR, 'mDiff-Setup-8.5.0.exe'),
+            os.path.join(RELEASE_DIR, 'mDiff-Setup-9.0.0.exe'),
             os.path.join(RELEASE_DIR, 'mDiff-Setup-x64.exe')
         )
         print("Compiling Windows arm64 Program Files Setup Installer...")

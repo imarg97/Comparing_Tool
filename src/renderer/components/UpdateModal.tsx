@@ -1,0 +1,171 @@
+import React, { useState } from 'react';
+import { X, RefreshCw, Download, CheckCircle2, Sparkles, WifiOff } from 'lucide-react';
+import { UpdateCheckResult } from '@shared/types.js';
+
+interface UpdateModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  updateInfo: UpdateCheckResult | null;
+  isChecking: boolean;
+  feedUrl: string;
+  onUpdateFeedUrl: (url: string) => void;
+  onCheckNow: () => void;
+}
+
+export const UpdateModal: React.FC<UpdateModalProps> = ({
+  isOpen,
+  onClose,
+  updateInfo,
+  isChecking,
+  feedUrl,
+  onUpdateFeedUrl,
+  onCheckNow,
+}) => {
+  const [editingFeed, setEditingFeed] = useState(false);
+
+  if (!isOpen) return null;
+
+  const isAvailable = Boolean(updateInfo?.updateAvailable);
+  const isOffline = updateInfo?.source === 'offline';
+
+  const handleDownload = async () => {
+    const url = updateInfo?.downloadUrl || 'http://10.10.84.22:8097';
+    if (window.diffxAPI?.openExternalUrl) {
+      await window.diffxAPI.openExternalUrl(url);
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[1px] select-none">
+      <div className="w-full max-w-md bg-white dark:bg-[#141414] border border-neutral-300 dark:border-neutral-800 rounded-lg shadow-2xl overflow-hidden text-xs">
+        {/* Title Bar */}
+        <div className="flex items-center justify-between px-4 py-2.5 bg-[#f0f0f0] dark:bg-[#1c1c1c] border-b border-neutral-300 dark:border-neutral-800">
+          <div className="flex items-center space-x-2">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${
+                isAvailable ? 'bg-emerald-500 animate-pulse' : isOffline ? 'bg-amber-500' : 'bg-blue-500'
+              }`}
+            />
+            <h3 className="font-bold text-neutral-900 dark:text-neutral-100 text-xs">
+              mDiff Software Update Center
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 space-y-3">
+          {isAvailable ? (
+            <div className="p-3 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 flex items-start space-x-2.5">
+              <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="font-bold text-emerald-900 dark:text-emerald-200">
+                  New Update Available: v{updateInfo?.latestVersion}
+                </div>
+                <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
+                  You are currently running <span className="font-mono font-semibold">v{updateInfo?.currentVersion}</span>.
+                  {updateInfo?.publishedAt && ` Released ${updateInfo.publishedAt}.`}
+                </div>
+              </div>
+            </div>
+          ) : isOffline ? (
+            <div className="p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 flex items-start space-x-2.5">
+              <WifiOff className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="font-bold text-amber-900 dark:text-amber-200">
+                  Internal Update Server Unreachable (Offline Mode)
+                </div>
+                <div className="text-[11px] text-amber-800 dark:text-amber-300">
+                  Running <span className="font-mono font-semibold">v{updateInfo?.currentVersion || '9.0.0'}</span>. Connect to Mavenir VPN or configure your internal update feed URL below.
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="p-3 rounded-md bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 flex items-start space-x-2.5">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="font-bold text-blue-900 dark:text-blue-200">
+                  mDiff is Up to Date (v{updateInfo?.currentVersion || '9.0.0'})
+                </div>
+                <div className="text-[11px] text-blue-800 dark:text-blue-300">
+                  You are running the latest verified enterprise release.
+                </div>
+              </div>
+            </div>
+          )}
+
+          {updateInfo?.releaseNotes && (
+            <div className="bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded p-2.5 text-[11px] text-neutral-700 dark:text-neutral-300 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono">
+              {updateInfo.releaseNotes}
+            </div>
+          )}
+
+          {/* Update Feed URL */}
+          <div className="pt-1 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                Internal Update Feed
+              </span>
+              <button
+                onClick={() => setEditingFeed((p) => !p)}
+                className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                {editingFeed ? 'Done' : 'Configure URL'}
+              </button>
+            </div>
+            {editingFeed ? (
+              <input
+                type="text"
+                value={feedUrl}
+                onChange={(e) => onUpdateFeedUrl(e.target.value)}
+                placeholder="http://10.10.84.22:8097/version.json"
+                className="w-full px-2 py-1 rounded bg-white dark:bg-black border border-neutral-300 dark:border-neutral-700 text-[11px] font-mono text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-blue-500"
+              />
+            ) : (
+              <div className="text-[11px] font-mono text-neutral-500 truncate" title={feedUrl}>
+                {feedUrl}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="px-4 py-2.5 bg-[#f7f7f7] dark:bg-[#1a1a1a] border-t border-neutral-300 dark:border-neutral-800 flex items-center justify-between">
+          <button
+            onClick={onCheckNow}
+            disabled={isChecking}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium transition cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-blue-500 ${isChecking ? 'animate-spin' : ''}`} />
+            <span>{isChecking ? 'Checking...' : 'Check Now'}</span>
+          </button>
+
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={onClose}
+              className="px-3 py-1.5 rounded text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition cursor-pointer"
+            >
+              Close
+            </button>
+            {isAvailable && (
+              <button
+                onClick={handleDownload}
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-xs transition cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download v{updateInfo?.latestVersion}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -52,33 +52,33 @@ export const LineDetailInspector: React.FC<LineDetailInspectorProps> = ({
   const hasDifference = leftText !== rightText;
 
   return (
-    <div className="h-16 border-t border-[#c0c0c0] dark:border-neutral-800 bg-[#f8f8f8] dark:bg-[#080808] flex flex-col flex-shrink-0 select-text font-mono text-[11px] overflow-hidden">
+    <div className="h-[74px] border-t border-[#c0c0c0] dark:border-neutral-800 bg-[#f8f8f8] dark:bg-[#080808] flex flex-col flex-shrink-0 select-text font-mono text-[11px] overflow-hidden">
       {/* Top Header Label */}
-      <div className="h-4 bg-[#eaeaea] dark:bg-[#121212] px-2 flex items-center justify-between text-[10px] text-neutral-600 dark:text-neutral-400 border-b border-[#d8d8d8] dark:border-neutral-800 select-none">
+      <div className="h-4 bg-[#eaeaea] dark:bg-[#121212] px-2 flex items-center justify-between text-[10px] text-neutral-600 dark:text-neutral-400 border-b border-[#d8d8d8] dark:border-neutral-800 select-none flex-shrink-0">
         <span className="font-sans font-semibold uppercase tracking-wider text-[9px]">
           Line Inspection
         </span>
         <span className="text-[10px]">
           {hasDifference ? (
-            <span className="text-red-600 dark:text-red-400 font-sans font-medium">Difference at cursor</span>
+            <span className="text-red-600 dark:text-red-400 font-sans font-medium">Difference at cursor (scroll horizontally for long lines)</span>
           ) : (
             <span className="text-emerald-600 dark:text-emerald-400 font-sans font-medium">Lines identical</span>
           )}
         </span>
       </div>
 
-      {/* Main Split Comparison Bar (Beyond Compare Red Stripe + Bold Red Text, No Boxes) */}
-      <div className="flex-1 flex items-center min-h-0 divide-x divide-[#d8d8d8] dark:divide-neutral-800">
+      {/* Main Split Comparison Bar (Beyond Compare Red Stripe + Bold Red Text + Horizontal Scroll) */}
+      <div className="flex-1 flex items-stretch min-h-0 divide-x divide-[#d8d8d8] dark:divide-neutral-800">
         {/* Left Side Line */}
         <div
-          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto whitespace-pre ${
+          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto overflow-y-hidden diffx-thin-scrollbar ${
             hasDifference ? 'bg-[#fdecec] dark:bg-[#2b1215]' : 'bg-white dark:bg-black'
           }`}
         >
           <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 select-none flex-shrink-0">
             {leftLineNumber !== null ? `${leftLineNumber}:` : '-:'}
           </span>
-          <div className="truncate flex-1 font-mono font-bold text-xs text-black dark:text-white">
+          <div className="whitespace-pre min-w-max font-mono font-bold text-xs text-black dark:text-white pr-3">
             {leftDiff.prefix && <span>{leftDiff.prefix}</span>}
             {leftDiff.diff && (
               <span className="text-[#dc2626] dark:text-[#ff5c5c] font-bold">
@@ -112,14 +112,14 @@ export const LineDetailInspector: React.FC<LineDetailInspectorProps> = ({
 
         {/* Right Side Line */}
         <div
-          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto whitespace-pre ${
+          className={`flex-1 flex items-center px-2 py-1 min-w-0 h-full overflow-x-auto overflow-y-hidden diffx-thin-scrollbar ${
             hasDifference ? 'bg-[#fdecec] dark:bg-[#2b1215]' : 'bg-white dark:bg-black'
           }`}
         >
           <span className="text-[10px] font-sans font-bold text-neutral-500 dark:text-neutral-400 mr-2 select-none flex-shrink-0">
             {rightLineNumber !== null ? `${rightLineNumber}:` : '-:'}
           </span>
-          <div className="truncate flex-1 font-mono font-bold text-xs text-black dark:text-white">
+          <div className="whitespace-pre min-w-max font-mono font-bold text-xs text-black dark:text-white pr-3">
             {rightDiff.prefix && <span>{rightDiff.prefix}</span>}
             {rightDiff.diff && (
               <span className="text-[#dc2626] dark:text-[#ff5c5c] font-bold">

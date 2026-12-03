@@ -9,9 +9,14 @@ export interface DiffChunk {
 }
 
 /**
- * Normalizes Monaco getLineChanges() into clean DiffChunk items
+ * Normalizes Monaco getLineChanges() into clean DiffChunk items.
+ * When origModel and modModel are provided, detects pure indentation/whitespace-only differences.
  */
-export function normalizeLineChanges(changes: any[] | null | undefined): DiffChunk[] {
+export function normalizeLineChanges(
+  changes: any[] | null | undefined,
+  origModel?: any,
+  modModel?: any
+): DiffChunk[] {
   if (!changes || !Array.isArray(changes)) return [];
 
   return changes.map((c, idx) => {
@@ -21,6 +26,30 @@ export function normalizeLineChanges(changes: any[] | null | undefined): DiffChu
       c.originalStartLineNumber === 0 ||
       c.modifiedStartLineNumber === 0;
 
+    let isWhitespaceOnly = false;
+    if (!isGap && origModel && modModel) {
+      const origCount = c.originalEndLineNumber - c.originalStartLineNumber + 1;
+      const modCount = c.modifiedEndLineNumber - c.modifiedStartLineNumber + 1;
+      if (origCount > 0 && origCount === modCount) {
+        let allTrimEqual = true;
+        for (let offset = 0; offset < origCount; offset++) {
+          const oLine = c.originalStartLineNumber + offset;
+          const mLine = c.modifiedStartLineNumber + offset;
+          if (oLine > origModel.getLineCount() || mLine > modModel.getLineCount()) {
+            allTrimEqual = false;
+            break;
+          }
+          const oText = origModel.getLineContent(oLine);
+          const mText = modModel.getLineContent(mLine);
+          if (oText.trim() !== mText.trim()) {
+            allTrimEqual = false;
+            break;
+          }
+        }
+        isWhitespaceOnly = allTrimEqual;
+      }
+    }
+
     return {
       id: `chunk_${idx}_${c.originalStartLineNumber}_${c.modifiedStartLineNumber}`,
       originalStart: c.originalStartLineNumber,
@@ -28,6 +57,7 @@ export function normalizeLineChanges(changes: any[] | null | undefined): DiffChu
       modifiedStart: c.modifiedStartLineNumber,
       modifiedEnd: c.modifiedEndLineNumber,
       isAlignmentGap: isGap,
+      isWhitespaceOnly,
     };
   });
 }

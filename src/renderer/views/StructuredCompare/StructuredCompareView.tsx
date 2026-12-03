@@ -1012,18 +1012,46 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         let rightRes: FileContentResult | null = null;
 
         if (leftPath) {
-          leftRes = await window.diffxAPI.readFile(leftPath, undefined, 'left');
-          setLeftData(leftRes);
-          rawLeftContentRef.current = leftRes.content;
+          if (leftPath.startsWith('clipboard://')) {
+            const content = rawLeftContentRef.current || leftContentRef.current || '';
+            leftRes = {
+              path: leftPath,
+              content,
+              encoding: 'utf-8',
+              size: content.length,
+              mtime: Date.now(),
+              isTruncated: false,
+              hash: '',
+            };
+            setLeftData(leftRes);
+          } else {
+            leftRes = await window.diffxAPI.readFile(leftPath, undefined, 'left');
+            setLeftData(leftRes);
+            rawLeftContentRef.current = leftRes.content;
+          }
         } else {
           setLeftData(null);
           rawLeftContentRef.current = '';
         }
 
         if (rightPath) {
-          rightRes = await window.diffxAPI.readFile(rightPath, undefined, 'right');
-          setRightData(rightRes);
-          rawRightContentRef.current = rightRes.content;
+          if (rightPath.startsWith('clipboard://')) {
+            const content = rawRightContentRef.current || rightContentRef.current || '';
+            rightRes = {
+              path: rightPath,
+              content,
+              encoding: 'utf-8',
+              size: content.length,
+              mtime: Date.now(),
+              isTruncated: false,
+              hash: '',
+            };
+            setRightData(rightRes);
+          } else {
+            rightRes = await window.diffxAPI.readFile(rightPath, undefined, 'right');
+            setRightData(rightRes);
+            rawRightContentRef.current = rightRes.content;
+          }
         } else {
           setRightData(null);
           rawRightContentRef.current = '';
@@ -1112,6 +1140,39 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
     }
   };
 
+  const handlePasteOrEditSide = async (side: 'left' | 'right', mode: 'paste' | 'blank', directText?: string) => {
+    let text = directText ?? '';
+    if (mode === 'paste' && directText === undefined) {
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        text = '';
+      }
+    }
+    const formattedRes = preFormatStructure && text ? formatIntelligentContent(text) : null;
+    const finalTxt = formattedRes?.wasFormatted ? formattedRes.formatted : text;
+
+    if (side === 'left') {
+      rawLeftContentRef.current = text;
+      leftContentRef.current = finalTxt;
+      setLeftInitialContent(finalTxt);
+      setLeftDirty(false);
+      onSetLeftPath('clipboard://left');
+      if (!rightPath) onSetRightPath('clipboard://right');
+    } else {
+      rawRightContentRef.current = text;
+      rightContentRef.current = finalTxt;
+      setRightInitialContent(finalTxt);
+      setRightDirty(false);
+      onSetRightPath('clipboard://right');
+      if (!leftPath) onSetLeftPath('clipboard://left');
+    }
+    if (formattedRes && formattedRes.description !== 'Plain Text') {
+      setDetectedFormatBadge(formattedRes.description);
+    }
+    onUpdateStatus(text ? `Pasted config into ${side === 'left' ? 'Left' : 'Right'} pane` : `Opened editable ${side === 'left' ? 'Left' : 'Right'} pane`);
+  };
+
   const handlePickLeft = async () => {
     if (window.diffxAPI) {
       const selected = await window.diffxAPI.selectFile(leftPath, 'left');
@@ -1184,8 +1245,10 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
   ) => {
     if (!diffEditorRef.current) return;
     try {
+      const origEditor = diffEditorRef.current.getOriginalEditor();
+      const modEditor = diffEditorRef.current.getModifiedEditor();
       const lineChanges = diffEditorRef.current.getLineChanges();
-      const chunks = normalizeLineChanges(lineChanges);
+      const chunks = normalizeLineChanges(lineChanges, origEditor?.getModel(), modEditor?.getModel());
       if (activeFilter === 'all' || !canonicalChunksRef.current.length) {
         canonicalChunksRef.current = chunks;
         setDiffChunks(chunks);
@@ -1193,15 +1256,43 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         setDiffChunks(canonicalChunksRef.current);
       }
 
-      const origEditor = diffEditorRef.current.getOriginalEditor();
-      const modEditor = diffEditorRef.current.getModifiedEditor();
-
       const newLeftDecs: any[] = [];
       const newRightDecs: any[] = [];
 
       // 1. Render clean gutter arrow for each line in difference chunks (enabling per-line transfer)
+      //    and blue line highlights for indentation/whitespace-only differences
       const activeList = canonicalChunksRef.current.length ? canonicalChunksRef.current : chunks;
       for (const chunk of activeList) {
+        if (chunk.isWhitespaceOnly) {
+          if (chunk.originalStart > 0 && chunk.originalEnd >= chunk.originalStart) {
+            newLeftDecs.push({
+              range: {
+                startLineNumber: chunk.originalStart,
+                startColumn: 1,
+                endLineNumber: chunk.originalEnd,
+                endColumn: 1,
+              },
+              options: {
+                isWholeLine: true,
+                className: 'diffx-whitespace-diff-line',
+              },
+            });
+          }
+          if (chunk.modifiedStart > 0 && chunk.modifiedEnd >= chunk.modifiedStart) {
+            newRightDecs.push({
+              range: {
+                startLineNumber: chunk.modifiedStart,
+                startColumn: 1,
+                endLineNumber: chunk.modifiedEnd,
+                endColumn: 1,
+              },
+              options: {
+                isWholeLine: true,
+                className: 'diffx-whitespace-diff-line',
+              },
+            });
+          }
+        }
         if (chunk.originalStart > 0 && chunk.originalEnd >= chunk.originalStart) {
           for (let l = chunk.originalStart; l <= chunk.originalEnd; l++) {
             if (currentSelection && currentSelection.side === 'left') {
@@ -1346,8 +1437,8 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
       const modEditor = editor.getModifiedEditor();
 
       // Explicitly configure line decorations width and glyph margin on both panes
-      origEditor.updateOptions({ stickyScroll: { enabled: false }, glyphMargin: true, lineDecorationsWidth: 20 });
-      modEditor.updateOptions({ stickyScroll: { enabled: false }, glyphMargin: true, lineDecorationsWidth: 20 });
+      origEditor.updateOptions({ stickyScroll: { enabled: false }, glyphMargin: true, lineDecorationsWidth: 8, folding: false });
+      modEditor.updateOptions({ stickyScroll: { enabled: false }, glyphMargin: true, lineDecorationsWidth: 8, folding: false });
 
       // Track active focus side
       origEditor.onDidFocusEditorText(() => setActiveFocusSide('left'));
@@ -1360,7 +1451,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
       editor.onDidUpdateDiff(() => {
         const lineChanges = editor.getLineChanges();
-        const chunks = normalizeLineChanges(lineChanges);
+        const chunks = normalizeLineChanges(lineChanges, origEditor.getModel(), modEditor.getModel());
         if (activeFilter === 'all' || !canonicalChunksRef.current.length) {
           canonicalChunksRef.current = chunks;
         }
@@ -2925,61 +3016,99 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
           {/* Side-by-side empty state drop targets when no files are loaded */}
           {!leftPath && !rightPath ? (
             <div className="absolute inset-0 flex items-stretch select-none bg-white dark:bg-black">
-              {/* Left Drop Target Zone */}
+              {/* Left Drop / Paste Target Zone */}
               <div
+                tabIndex={0}
+                onPaste={(e) => {
+                  const txt = e.clipboardData?.getData('text/plain');
+                  if (txt !== undefined) {
+                    e.preventDefault();
+                    handlePasteOrEditSide('left', 'paste', txt);
+                  }
+                }}
                 onClick={handlePickLeft}
-                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition ${
+                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition outline-none ${
                   dragHoverSide === 'left'
                     ? 'bg-blue-500/10 ring-2 ring-blue-500'
-                    : 'hover:bg-neutral-50 dark:hover:bg-neutral-950'
+                    : 'hover:bg-neutral-50 dark:hover:bg-neutral-950 focus:bg-blue-50/40 dark:focus:bg-blue-950/20'
                 }`}
               >
                 <Boxes className="w-10 h-10 mb-2 stroke-[1.2] text-blue-500" />
                 <h4 className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 mb-1">
-                  Left Config / XML File
+                  Left Config / Pasted Text
                 </h4>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-3 max-w-[220px]">
-                  Drag & drop XML or YAML file here (e.g. site1.xml) or browse
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-3 max-w-[260px]">
+                  Drag &amp; drop XML/JSON/YAML, press <kbd className="px-1 py-0.5 bg-neutral-200 dark:bg-neutral-800 rounded text-[10px]">Ctrl+V</kbd> to paste, or browse
                 </p>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePickLeft();
-                  }}
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium shadow-xs transition"
-                >
-                  Browse Left File
-                </button>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePickLeft();
+                    }}
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium shadow-xs transition cursor-pointer"
+                  >
+                    Browse Left File
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePasteOrEditSide('left', 'paste');
+                    }}
+                    className="px-2.5 py-1 rounded bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 text-[11px] font-medium shadow-xs transition cursor-pointer"
+                  >
+                    Paste / Type Text
+                  </button>
+                </div>
               </div>
 
               {/* Bare Minimum Light Divider Line */}
               <div className="w-px bg-[#e5e5e5] dark:bg-neutral-800 flex-shrink-0" />
 
-              {/* Right Drop Target Zone */}
+              {/* Right Drop / Paste Target Zone */}
               <div
+                tabIndex={0}
+                onPaste={(e) => {
+                  const txt = e.clipboardData?.getData('text/plain');
+                  if (txt !== undefined) {
+                    e.preventDefault();
+                    handlePasteOrEditSide('right', 'paste', txt);
+                  }
+                }}
                 onClick={handlePickRight}
-                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition ${
+                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition outline-none ${
                   dragHoverSide === 'right'
                     ? 'bg-purple-500/10 ring-2 ring-purple-500'
-                    : 'hover:bg-neutral-50 dark:hover:bg-neutral-950'
+                    : 'hover:bg-neutral-50 dark:hover:bg-neutral-950 focus:bg-purple-50/40 dark:focus:bg-purple-950/20'
                 }`}
               >
                 <Boxes className="w-10 h-10 mb-2 stroke-[1.2] text-purple-500" />
                 <h4 className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 mb-1">
-                  Right Config / XML File
+                  Right Config / Pasted Text
                 </h4>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-3 max-w-[220px]">
-                  Drag & drop XML or YAML file here (e.g. site2.xml) or browse
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-3 max-w-[260px]">
+                  Drag &amp; drop XML/JSON/YAML, press <kbd className="px-1 py-0.5 bg-neutral-200 dark:bg-neutral-800 rounded text-[10px]">Ctrl+V</kbd> to paste, or browse
                 </p>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePickRight();
-                  }}
-                  className="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-medium shadow-xs transition"
-                >
-                  Browse Right File
-                </button>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePickRight();
+                    }}
+                    className="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-medium shadow-xs transition cursor-pointer"
+                  >
+                    Browse Right File
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePasteOrEditSide('right', 'paste');
+                    }}
+                    className="px-2.5 py-1 rounded bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 text-[11px] font-medium shadow-xs transition cursor-pointer"
+                  >
+                    Paste / Type Text
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
@@ -3012,10 +3141,11 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 smoothScrolling: false,
                 cursorSmoothCaretAnimation: 'off',
                 cursorBlinking: 'blink',
-                glyphMargin: false,
-                lineDecorationsWidth: 20,
+                glyphMargin: true,
+                lineDecorationsWidth: 8,
+                folding: false,
                 lineNumbers: 'on',
-                lineNumbersMinChars: 6,
+                lineNumbersMinChars: Math.max(3, String(totalLineCount).length),
                 selectionHighlight: false,
                 occurrencesHighlight: 'off',
                 matchBrackets: 'never',

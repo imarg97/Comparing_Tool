@@ -248,6 +248,79 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     return true;
   });
 
+  // Safe external URL open (http/https only)
+  ipcMain.handle('system:open-external', async (_event, url: unknown) => {
+    if (typeof url !== 'string' || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+      return false;
+    }
+    await shell.openExternal(url);
+    return true;
+  });
+
+  // Check for Updates (Internal Mavenir server feed or configured manifest URL)
+  ipcMain.handle('app:check-updates', async (_event, feedUrl?: unknown) => {
+    const currentVersion = app.getVersion() || '9.0.0';
+    const targetUrl =
+      typeof feedUrl === 'string' && (feedUrl.startsWith('http://') || feedUrl.startsWith('https://'))
+        ? feedUrl
+        : 'http://10.10.84.22:8097/version.json';
+
+    const compareSemver = (a: string, b: string): number => {
+      const pa = a.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+      const pb = b.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+        if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+      }
+      return 0;
+    };
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const resp = await fetch(targetUrl, { signal: controller.signal, cache: 'no-store' });
+      clearTimeout(timeoutId);
+      if (!resp.ok) {
+        return {
+          updateAvailable: false,
+          currentVersion,
+          latestVersion: currentVersion,
+          source: 'offline',
+          error: `HTTP ${resp.status}`,
+        };
+      }
+      const data = (await resp.json()) as {
+        version?: string;
+        tag_name?: string;
+        releaseNotes?: string;
+        body?: string;
+        downloadUrl?: string;
+        html_url?: string;
+        publishedAt?: string;
+      };
+      const latest = (data.version || data.tag_name || currentVersion).replace(/^v/i, '');
+      const updateAvailable = compareSemver(latest, currentVersion) > 0;
+      return {
+        updateAvailable,
+        currentVersion,
+        latestVersion: latest,
+        releaseNotes: data.releaseNotes || data.body || '',
+        downloadUrl: data.downloadUrl || data.html_url || 'http://10.10.84.22:8097',
+        publishedAt: data.publishedAt || '',
+        source: targetUrl.includes('github.com') ? 'github' : 'internal',
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return {
+        updateAvailable: false,
+        currentVersion,
+        latestVersion: currentVersion,
+        source: 'offline',
+        error: msg,
+      };
+    }
+  });
+
   // Metadata
   ipcMain.handle('app:version', () => app.getVersion());
   ipcMain.handle('app:platform', () => process.platform);

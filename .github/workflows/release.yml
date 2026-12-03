@@ -1,4 +1,4 @@
-name: Release Desktop Binaries
+name: mDiff Enterprise Release Pipeline
 
 on:
   push:
@@ -7,36 +7,60 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-desktop:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [macos-latest, windows-latest]
-
+  verify:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: 'npm'
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
 
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Compile and Package Desktop Binary
-        shell: bash
-        run: |
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
-            npm run package:win
-          else
-            npm run package
-          fi
-
-      - name: Upload Artifact
+  build-windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --win --dir
+      - run: pip install reportlab
+      - run: python scripts/package-web.py
+      - run: python scripts/generate_all_pdfs.py
+      - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: diffx-desktop-${{ matrix.os }}
-          path: release/
+          name: mdiff-windows-release
+          path: |
+            release/*.exe
+            release/*.zip
+            release/*.tar.gz
+            docs/*.pdf
+            deploy/dist/version.json
+
+  publish-release:
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mdiff-windows-release
+          path: artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/release/*
+            artifacts/docs/*.pdf
+            artifacts/deploy/dist/version.json
+          generate_release_notes: true

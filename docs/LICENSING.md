@@ -3,7 +3,7 @@
 **Target Audience**: Corporate Legal Counsel, Intellectual Property (IP) Compliance, Engineering Directors  
 **Application**: mDiff (Mavenir Diff) Comparison Suite  
 **Classification**: Permissive Open-Source Utilization (Zero Copyleft Risk)  
-**Version**: `v8.5.0`  
+**Version**: `v9.0.0`  
 
 ---
 
