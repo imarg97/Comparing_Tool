@@ -2080,3 +2080,104 @@ export function executeSelectedLinesCopyR2L(
   return true;
 }
 
+/**
+ * Builds instant Beyond Compare filtered text views ('diffs' or 'same') in O(N) without
+ * overloading Monaco's DOM with hundreds of setHiddenAreas() / view-zone recalculations.
+ */
+export function buildFilteredDiffText(
+  leftText: string,
+  rightText: string,
+  chunks: DiffChunk[],
+  mode: 'diffs' | 'same'
+): { left: string; right: string; filteredCount: number } {
+  const leftLines = leftText.split('\n');
+  const rightLines = rightText.split('\n');
+  const sortedChunks = [...chunks].sort((a, b) => {
+    const aStart = a.originalStart > 0 ? a.originalStart : a.modifiedStart;
+    const bStart = b.originalStart > 0 ? b.originalStart : b.modifiedStart;
+    return aStart - bStart;
+  });
+
+  if (sortedChunks.length === 0) {
+    return mode === 'diffs'
+      ? { left: '', right: '', filteredCount: Math.max(leftLines.length, rightLines.length) }
+      : { left: leftText, right: rightText, filteredCount: 0 };
+  }
+
+  const outLeft: string[] = [];
+  const outRight: string[] = [];
+  let filteredCount = 0;
+  let lCursor = 1;
+  let rCursor = 1;
+
+  for (const chunk of sortedChunks) {
+    const lStart = chunk.originalEnd > 0 ? chunk.originalStart : chunk.originalStart + 1;
+    const lEnd = chunk.originalEnd > 0 ? chunk.originalEnd : chunk.originalStart;
+    const rStart = chunk.modifiedEnd > 0 ? chunk.modifiedStart : chunk.modifiedStart + 1;
+    const rEnd = chunk.modifiedEnd > 0 ? chunk.modifiedEnd : chunk.modifiedStart;
+
+    const sameLeftCount = Math.max(0, lStart - lCursor);
+    const sameRightCount = Math.max(0, rStart - rCursor);
+    const sameCount = Math.min(sameLeftCount, sameRightCount);
+
+    if (mode === 'same') {
+      for (let i = 0; i < sameCount; i++) {
+        outLeft.push(leftLines[lCursor + i - 1] ?? '');
+        outRight.push(rightLines[rCursor + i - 1] ?? '');
+      }
+      const lDiffCount = chunk.originalEnd > 0 ? chunk.originalEnd - chunk.originalStart + 1 : 0;
+      const rDiffCount = chunk.modifiedEnd > 0 ? chunk.modifiedEnd - chunk.modifiedStart + 1 : 0;
+      const diffSpan = Math.max(lDiffCount, rDiffCount);
+      if (diffSpan > 0) {
+        filteredCount += diffSpan;
+        const marker = `<!-- ── ${diffSpan} FILTERED DIFF LINE${diffSpan === 1 ? '' : 'S'} ── -->`;
+        outLeft.push(marker);
+        outRight.push(marker);
+      }
+    } else {
+      if (sameCount > 0) {
+        filteredCount += sameCount;
+        const marker = `<!-- ── ${sameCount} FILTERED LINE${sameCount === 1 ? '' : 'S'} ── -->`;
+        outLeft.push(marker);
+        outRight.push(marker);
+      }
+      if (chunk.originalEnd > 0) {
+        for (let l = chunk.originalStart; l <= chunk.originalEnd; l++) {
+          outLeft.push(leftLines[l - 1] ?? '');
+        }
+      }
+      if (chunk.modifiedEnd > 0) {
+        for (let r = chunk.modifiedStart; r <= chunk.modifiedEnd; r++) {
+          outRight.push(rightLines[r - 1] ?? '');
+        }
+      }
+    }
+
+    lCursor = Math.max(lCursor, lEnd + 1);
+    rCursor = Math.max(rCursor, rEnd + 1);
+  }
+
+  // Trailing identical lines
+  const tailLeft = Math.max(0, leftLines.length - lCursor + 1);
+  const tailRight = Math.max(0, rightLines.length - rCursor + 1);
+  const tailCount = Math.min(tailLeft, tailRight);
+
+  if (mode === 'same') {
+    for (let i = 0; i < tailCount; i++) {
+      outLeft.push(leftLines[lCursor + i - 1] ?? '');
+      outRight.push(rightLines[rCursor + i - 1] ?? '');
+    }
+  } else if (tailCount > 0) {
+    filteredCount += tailCount;
+    const marker = `<!-- ── ${tailCount} FILTERED LINE${tailCount === 1 ? '' : 'S'} ── -->`;
+    outLeft.push(marker);
+    outRight.push(marker);
+  }
+
+  return {
+    left: outLeft.join('\n'),
+    right: outRight.join('\n'),
+    filteredCount,
+  };
+}
+

@@ -34,7 +34,7 @@ import {
   executeSelectedLinesCopyR2L,
   collapseEditorGapViewZones,
   ChunkCopyRange,
-  computeDiffRanges,
+  buildFilteredDiffText,
   mapLineNumber,
   getAlignedLineNumbers,
 } from '@shared/comparison-engine/diff-copy.js';
@@ -118,6 +118,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
   // Beyond Compare View Filters: 'all' | 'diffs' | 'same'
   const [activeFilter, setActiveFilter] = useState<'all' | 'diffs' | 'same'>('all');
+  const isFilteredViewRef = useRef<boolean>(false);
   const renderSideBySide = true;
 
   // Status & Error
@@ -897,45 +898,32 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
     try {
       const origEditor = diffEditorRef.current.getOriginalEditor();
       const modEditor = diffEditorRef.current.getModifiedEditor();
+      const origModel = origEditor?.getModel?.();
+      const modModel = modEditor?.getModel?.();
+      if (!origModel || !modModel) return;
 
       if (filter === 'all') {
-        diffEditorRef.current.updateOptions({
-          hideUnchangedRegions: { enabled: false },
-        });
-        origEditor.setHiddenAreas([]);
-        modEditor.setHiddenAreas([]);
-      } else if (filter === 'diffs') {
-        origEditor.setHiddenAreas([]);
-        modEditor.setHiddenAreas([]);
-        diffEditorRef.current.updateOptions({
-          hideUnchangedRegions: {
-            enabled: true,
-            revealLineCount: 5,
-            minimumLineCount: 2,
-            contextLineCount: 0,
-          },
-        });
-      } else if (filter === 'same') {
-        diffEditorRef.current.updateOptions({
-          hideUnchangedRegions: { enabled: false },
-        });
-        const leftHidden = computeDiffRanges(chunks, 'left');
-        const rightHidden = computeDiffRanges(chunks, 'right');
-
-        origEditor.setHiddenAreas(leftHidden);
-        modEditor.setHiddenAreas(rightHidden);
-
-        // Collapse diff alignment gap view-zones so identical lines align 1:1 without gray hatched gaps
-        [origEditor, modEditor].forEach((ed) => {
-          const vzPart = ed?._view?.viewZones || ed?._viewZones;
-          if (vzPart && vzPart._zones) {
-            for (const k of Object.keys(vzPart._zones)) {
-              const z = vzPart._zones[k];
-              if (z) z.heightInPx = 0;
-            }
-            ed.layout?.();
-          }
-        });
+        if (isFilteredViewRef.current) {
+          isFilteredViewRef.current = false;
+          origModel.setValue(leftContentRef.current || '');
+          modModel.setValue(rightContentRef.current || '');
+          onUpdateStatus('Showing all lines');
+        }
+      } else {
+        const { left, right, filteredCount } = buildFilteredDiffText(
+          leftContentRef.current || '',
+          rightContentRef.current || '',
+          chunks,
+          filter
+        );
+        isFilteredViewRef.current = true;
+        origModel.setValue(left);
+        modModel.setValue(right);
+        onUpdateStatus(
+          filter === 'diffs'
+            ? `Showing differences only (${filteredCount} unchanged lines filtered)`
+            : `Showing identical lines only (${filteredCount} diff lines filtered)`
+        );
       }
     } catch {
       // non-fatal
@@ -944,7 +932,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
   useEffect(() => {
     applyViewFilter(activeFilter, canonicalChunksRef.current.length ? canonicalChunksRef.current : diffChunks);
-  }, [activeFilter, diffChunks]);
+  }, [activeFilter]);
 
   // Auto-detect format whenever paths change
   useEffect(() => {
@@ -1493,6 +1481,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
       // Right Editor Listeners
       modEditor.onDidChangeModelContent((e: any) => {
+        if (isFilteredViewRef.current) return;
         if (!e?.isUndoing && !e?.isRedoing) {
           globalHistoryRef.current.push({ side: 'right' });
           globalRedoRef.current = [];
@@ -1854,6 +1843,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
 
       // Left Editor Listeners
       origEditor.onDidChangeModelContent((e: any) => {
+        if (isFilteredViewRef.current) return;
         if (!e?.isUndoing && !e?.isRedoing) {
           globalHistoryRef.current.push({ side: 'left' });
           globalRedoRef.current = [];
@@ -3197,9 +3187,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 diffAlgorithm: 'advanced',
                 experimental: { showMoves: false },
                 ignoreTrimWhitespace: true,
-                hideUnchangedRegions: activeFilter === 'diffs'
-                  ? { enabled: true, contextLineCount: 0, minimumLineCount: 1, revealLineCount: 5 }
-                  : { enabled: false },
+                hideUnchangedRegions: { enabled: false },
               } as any}
             />
           )}

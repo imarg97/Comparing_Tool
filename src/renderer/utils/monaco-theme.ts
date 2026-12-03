@@ -4,11 +4,11 @@
  */
 
 export const BEYOND_COMPARE_FONT_FAMILY =
-  "Consolas, 'Courier New', 'Lucida Console', monospace";
+  "'Consolas', 'Menlo', 'SF Mono', 'DejaVu Sans Mono', 'Courier New', monospace";
 
-export const BEYOND_COMPARE_FONT_SIZE = 14;
-export const BEYOND_COMPARE_LINE_HEIGHT = 20;
-export const BEYOND_COMPARE_FONT_WEIGHT = '400';
+export const BEYOND_COMPARE_FONT_SIZE = 13;
+export const BEYOND_COMPARE_LINE_HEIGHT = 19;
+export const BEYOND_COMPARE_FONT_WEIGHT = '500';
 
 export function registerBeyondCompareThemes(monaco: any): void {
   monaco.editor.defineTheme('beyond-compare-light', {
