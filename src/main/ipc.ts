@@ -404,6 +404,10 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     if (openErr) {
       return { success: false, error: openErr };
     }
+    // Quit the running app cleanly so the NSIS installer can overwrite files without Windows file-lock errors
+    setTimeout(() => {
+      app.quit();
+    }, 400);
     return { success: true };
   });
 

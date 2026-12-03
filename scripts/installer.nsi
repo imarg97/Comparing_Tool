@@ -49,6 +49,10 @@ VIAddVersionKey "FileVersion" "10.0.1.0"
 VIAddVersionKey "ProductVersion" "10.0.1.0"
 
 Section "MainSection" SecMain
+    ; Close any running mDiff.exe instance so Windows does not lock .pak / .exe files during upgrade
+    nsExec::Exec 'taskkill /F /IM mDiff.exe'
+    Sleep 800
+
     SetOutPath "$INSTDIR"
     
     ; Copy all unpacked production files recursively
