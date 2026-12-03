@@ -586,9 +586,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.right = '1px';
+        chunkEl.style.right = '2px';
         chunkEl.style.left = 'auto';
-        chunkEl.style.width = '14px';
+        chunkEl.style.width = '16px';
         chunkEl.style.display = 'block';
       }
 
@@ -635,9 +635,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.right = '1px';
+        chunkEl.style.right = '2px';
         chunkEl.style.left = 'auto';
-        chunkEl.style.width = '14px';
+        chunkEl.style.width = '16px';
         chunkEl.style.display = 'block';
       }
     });
@@ -796,10 +796,8 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         const numRows = Math.max(1, Math.round(vzHeightPx / rowHeight));
         rowOffset = Math.max(0, Math.min(Math.floor(clickY / rowHeight), numRows - 1));
 
-        const layoutInfo = targetEditor.getLayoutInfo ? targetEditor.getLayoutInfo() : null;
-        const contentLeft = layoutInfo?.contentLeft || 50;
-        const clickXInEditor = clientX > 0 ? (clientX - rect.left) : contentLeft;
-        const cursorLeft = Math.max(contentLeft + 2, clickXInEditor);
+        const clickXInZone = clientX > 0 ? (clientX - rect.left) : 2;
+        const cursorLeft = Math.max(2, clickXInZone);
 
         const cursorTop = rowOffset * rowHeight + 2;
         const cursorHeight = Math.max(14, rowHeight - 4);
@@ -1617,6 +1615,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       // DOM capture paste listener for left editor (handles mouse right-click paste)
       const origDom = origEditor.getDomNode();
       if (origDom) {
+        origDom.tabIndex = -1;
         origDom.addEventListener('paste', (e: ClipboardEvent) => {
           if (activeGapRef.current && activeGapRef.current.side === 'left') {
             const clipText = e.clipboardData?.getData('text/plain');
@@ -1766,6 +1765,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
       // DOM capture paste listener for right editor (handles mouse right-click paste)
       const modDom = modEditor.getDomNode();
       if (modDom) {
+        modDom.tabIndex = -1;
         modDom.addEventListener('paste', (e: ClipboardEvent) => {
           if (activeGapRef.current && activeGapRef.current.side === 'right') {
             const clipText = e.clipboardData?.getData('text/plain');
@@ -3073,8 +3073,14 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                     handlePasteOrEditSide('left', 'paste', txt);
                   }
                 }}
-                onClick={handlePickLeft}
-                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition outline-none ${
+                onKeyDown={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+                    e.preventDefault();
+                    handlePasteOrEditSide('left', 'blank', e.key);
+                  }
+                }}
+                onClick={(e) => e.currentTarget.focus()}
+                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-text transition outline-none ${
                   dragHoverSide === 'left'
                     ? 'bg-blue-500/10 ring-2 ring-blue-500'
                     : 'hover:bg-neutral-50 dark:hover:bg-neutral-950 focus:bg-blue-50/40 dark:focus:bg-blue-950/20'
@@ -3122,8 +3128,14 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                     handlePasteOrEditSide('right', 'paste', txt);
                   }
                 }}
-                onClick={handlePickRight}
-                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition outline-none ${
+                onKeyDown={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+                    e.preventDefault();
+                    handlePasteOrEditSide('right', 'blank', e.key);
+                  }
+                }}
+                onClick={(e) => e.currentTarget.focus()}
+                className={`flex-1 flex flex-col items-center justify-center p-8 text-center cursor-text transition outline-none ${
                   dragHoverSide === 'right'
                     ? 'bg-purple-500/10 ring-2 ring-purple-500'
                     : 'hover:bg-neutral-50 dark:hover:bg-neutral-950 focus:bg-purple-50/40 dark:focus:bg-purple-950/20'
@@ -3189,8 +3201,8 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 smoothScrolling: false,
                 cursorSmoothCaretAnimation: 'off',
                 cursorBlinking: 'blink',
-                glyphMargin: true,
-                lineDecorationsWidth: 8,
+                glyphMargin: false,
+                lineDecorationsWidth: 20,
                 folding: false,
                 lineNumbers: 'on',
                 lineNumbersMinChars: Math.max(3, String(totalLineCount).length),
@@ -3199,8 +3211,8 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 matchBrackets: 'never',
                 renderValidationDecorations: 'off',
                 stickyScroll: { enabled: false },
-                maxComputationTime: 0, // 0 = no timeout: guarantees 100% full diff computation on large XML/config files
-                diffAlgorithm: totalLineCount > 4000 ? 'legacy' : 'advanced',
+                maxComputationTime: 3000, // Bounded 3s advanced diff computation for fast + accurate alignment on large XML/config files
+                diffAlgorithm: 'advanced',
                 experimental: { showMoves: false },
                 hideUnchangedRegions: { enabled: false },
               } as any}

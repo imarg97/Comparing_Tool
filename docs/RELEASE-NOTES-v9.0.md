@@ -34,9 +34,10 @@
 - **Compact Gutter & Line Numbers**: Reduced excessive margin spacing (`lineDecorationsWidth: 8`, dynamic `lineNumbersMinChars`, `folding: false`, and `w-3.5` overview map) for cleaner side-by-side code visibility without overlapping icons.
 
 ### E. Large Config XML Performance, Escaped XML Unescaping & Gutter Alignment Fixes
-- **Large-File Fast Mode (800 KB – 1 MB+ XMLs)**: Added automatic large-file fast mode in `Config & XML Compare` (`> 250 KB`) that defers synchronous AST tree flattening unless the Inspector drawer is opened, and switches Monaco's diff engine to `legacy` above `4,000` lines (`TextCompareView` & `StructuredCompareView`) so massive configuration snapshots load without UI freezes.
+- **Large-File Fast Mode (800 KB – 1 MB+ XMLs)**: Added automatic large-file fast mode in `Config & XML Compare` (`> 250 KB`) that defers synchronous AST tree flattening unless the Inspector drawer is opened, while keeping Monaco's `advanced` diff alignment (`maxComputationTime: 3000`) so inserted lines (like embedded `<?xml ...?>` headers) align cleanly with empty gap lines instead of breaking downstream comparisons.
 - **Intelligent Escaped XML Unescaping (`&lt;...&gt;`)**: `formatUnstructuredXml` now automatically detects and unescapes HTML-encoded XML fragments (such as `&lt;TRN&gt;...&lt;/TRN&gt;` or `&lt;InitialFilterCriteria&gt;...`) before indentation, ensuring right-side snapshots align 1:1 with unescaped left-side files when **Auto-Structure / Pretty Print** is enabled.
-- **Non-Overlapping Gap Gutter Arrows**: Fixed `.diffx-gap-gutter-chunk` and `syncGapGutterArrows` positioning (`right: 1px; left: auto; width: 14px;`) so multi-line alignment gap arrows and yellow bracket lines sit cleanly in the decoration column without overlapping line numbers.
+- **Gutter Box Arrows & 10,000+ Line Visibility**: Increased `lineDecorationsWidth` to `20px`, compacted line number font sizing (`11px`), and upgraded `.diffx-gap-gutter-chunk` / `.diffx-gap-gutter-arrow` into a crisp square-bordered arrow badge (`right: 2px; width: 16px;`) so copy-paste arrows remain clearly visible even past 10,000+ lines.
+- **Direct Paste / Typing & Alignment Gap Cursor Fixes**: Clicking an empty pane in Text Compare or Config & XML Compare now focuses for immediate `Ctrl+V` pasting or direct typing without forcing the OS file picker open; clicking anywhere inside an empty alignment gap accurately places the gap cursor at the clicked row and column for immediate typing or pasting.
 
 ---
 
