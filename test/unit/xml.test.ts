@@ -128,13 +128,24 @@ describe('XML Comparison Engine', () => {
   });
 
   it('handles unescaped ampersands and custom CMS symbols resiliently without crashing', () => {
-    const cmsRaw = `<?xml version="1.0"?><data>&lt;CLDPN_DIGITS&gt;^3321299901$&lt;/CLDPN_DIGITS&gt;<item attr="val & more">test & demo</item></data>`;
+    const cmsRaw = `<?xml version="1.0"?><data>a &lt; b<item attr="val & more">test & demo</item></data>`;
     const formatted = formatUnstructuredXml(cmsRaw);
 
     expect(formatted).toContain('<data>');
-    expect(formatted).toContain('&lt;CLDPN_DIGITS&gt;^3321299901$&lt;/CLDPN_DIGITS&gt;');
+    expect(formatted).toContain('a &lt; b');
     expect(formatted).toContain('<item attr="val & more">');
     expect(formatted).toContain('</data>');
+  });
+
+  it('unescapes HTML-encoded XML tag fragments inside snapshots for 1:1 pretty-print alignment', () => {
+    const escapedSnapshot = `<TransRouting><profileXml>&lt;TRN&gt;&lt;ProfileName&gt;TEST&lt;/ProfileName&gt;&lt;/TRN&gt;</profileXml></TransRouting>`;
+    const formatted = formatUnstructuredXml(escapedSnapshot);
+
+    expect(formatted).toContain('<profileXml>');
+    expect(formatted).toContain('  <TRN>');
+    expect(formatted).toContain('    <ProfileName>TEST</ProfileName>');
+    expect(formatted).toContain('  </TRN>');
+    expect(formatted).toContain('</profileXml>');
   });
 
   it('detectFormatFromContent accurately detects XML on snapshot files without extension', () => {

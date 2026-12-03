@@ -33,6 +33,11 @@
   - **Red (`#dc2626`)**: Content modifications, insertions, and deletions.
 - **Compact Gutter & Line Numbers**: Reduced excessive margin spacing (`lineDecorationsWidth: 8`, dynamic `lineNumbersMinChars`, `folding: false`, and `w-3.5` overview map) for cleaner side-by-side code visibility without overlapping icons.
 
+### E. Large Config XML Performance, Escaped XML Unescaping & Gutter Alignment Fixes
+- **Large-File Fast Mode (800 KB – 1 MB+ XMLs)**: Added automatic large-file fast mode in `Config & XML Compare` (`> 250 KB`) that defers synchronous AST tree flattening unless the Inspector drawer is opened, and switches Monaco's diff engine to `legacy` above `4,000` lines (`TextCompareView` & `StructuredCompareView`) so massive configuration snapshots load without UI freezes.
+- **Intelligent Escaped XML Unescaping (`&lt;...&gt;`)**: `formatUnstructuredXml` now automatically detects and unescapes HTML-encoded XML fragments (such as `&lt;TRN&gt;...&lt;/TRN&gt;` or `&lt;InitialFilterCriteria&gt;...`) before indentation, ensuring right-side snapshots align 1:1 with unescaped left-side files when **Auto-Structure / Pretty Print** is enabled.
+- **Non-Overlapping Gap Gutter Arrows**: Fixed `.diffx-gap-gutter-chunk` and `syncGapGutterArrows` positioning (`right: 1px; left: auto; width: 14px;`) so multi-line alignment gap arrows and yellow bracket lines sit cleanly in the decoration column without overlapping line numbers.
+
 ---
 
 ## 2. Release Artifacts & Distribution Packages (`v9.0.0`)

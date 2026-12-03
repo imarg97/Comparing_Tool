@@ -275,16 +275,35 @@ export function normalizeXml(xml: string): { parsed: Record<string, unknown>; fo
 }
 
 /**
+ * Unescapes HTML/XML-encoded XML fragments (e.g. &lt;TRN&gt;...&lt;/TRN&gt; inside &lt;profileXml&gt; or snapshots)
+ * only when actual escaped XML tag structures are detected, preserving ordinary text entities.
+ */
+export function unescapeEncodedXmlFragments(input: string): string {
+  if (!input || !input.includes('&lt;')) return input;
+  // Detect whether &lt;tag...&gt; patterns exist
+  if (!/&lt;\/?[a-zA-Z0-9_:\-.]+(?:\s+[^&]*?)?\/?&gt;/.test(input)) {
+    return input;
+  }
+  return input
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+/**
  * Formats unstructured, minified, or continuous XML into structured, readable, indented XML.
  * Splits continuous tags onto clean separate lines with 2-space hierarchy indentation.
  * Intelligently preserves leaf elements with simple text content on single lines (e.g. <name>0</name>).
+ * Automatically unescapes encoded XML fragments (&lt;Tag&gt;) so escaped snapshots align 1:1.
  * Handles unescaped ampersands, custom entities, and malformed tags gracefully without throwing.
  */
 export function formatUnstructuredXml(rawXml: string): string {
   if (!rawXml || typeof rawXml !== 'string') return '';
 
-  // 1. Separate XML declaration if present
-  let text = rawXml.trim();
+  // 1. Unescape encoded XML tag fragments if present, then separate XML declaration
+  let text = unescapeEncodedXmlFragments(rawXml).trim();
   let xmlDeclaration = '';
   const declMatch = text.match(/^\s*(<\?xml[\s\S]*?\?>)/i);
   if (declMatch) {

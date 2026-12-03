@@ -586,8 +586,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.left = '0';
-        chunkEl.style.width = '100%';
+        chunkEl.style.right = '1px';
+        chunkEl.style.left = 'auto';
+        chunkEl.style.width = '14px';
         chunkEl.style.display = 'block';
       }
 
@@ -634,8 +635,9 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.left = '0';
-        chunkEl.style.width = '100%';
+        chunkEl.style.right = '1px';
+        chunkEl.style.left = 'auto';
+        chunkEl.style.width = '14px';
         chunkEl.style.display = 'block';
       }
     });
@@ -3198,7 +3200,7 @@ export const TextCompareView: React.FC<TextCompareViewProps> = ({
                 renderValidationDecorations: 'off',
                 stickyScroll: { enabled: false },
                 maxComputationTime: 0, // 0 = no timeout: guarantees 100% full diff computation on large XML/config files
-                diffAlgorithm: 'advanced',
+                diffAlgorithm: totalLineCount > 4000 ? 'legacy' : 'advanced',
                 experimental: { showMoves: false },
                 hideUnchangedRegions: { enabled: false },
               } as any}

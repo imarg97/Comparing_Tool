@@ -552,8 +552,9 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.left = '0';
-        chunkEl.style.width = '100%';
+        chunkEl.style.right = '1px';
+        chunkEl.style.left = 'auto';
+        chunkEl.style.width = '14px';
         chunkEl.style.display = 'block';
       }
 
@@ -600,8 +601,9 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
         chunkEl.style.position = 'absolute';
         chunkEl.style.top = `${topPx}px`;
         chunkEl.style.height = `${totalHeight}px`;
-        chunkEl.style.left = '0';
-        chunkEl.style.width = '100%';
+        chunkEl.style.right = '1px';
+        chunkEl.style.left = 'auto';
+        chunkEl.style.width = '14px';
         chunkEl.style.display = 'block';
       }
     });
@@ -1111,6 +1113,13 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
     rightTxt: string,
     activeFormat: StructuredFormat
   ) => {
+    if (leftTxt.length + rightTxt.length > 250000 && !showInspector) {
+      setDiffResult(null);
+      setLoadError(null);
+      onUpdateStatus('Config files loaded (large-file fast mode)');
+      return;
+    }
+
     const ignoreKeys = ignoreKeysInput
       .split(',')
       .map((k) => k.trim())
@@ -3152,7 +3161,7 @@ export const StructuredCompareView: React.FC<StructuredCompareViewProps> = ({
                 renderValidationDecorations: 'off',
                 stickyScroll: { enabled: false },
                 maxComputationTime: 0, // 0 = no timeout: guarantees 100% full diff computation on large files
-                diffAlgorithm: 'advanced',
+                diffAlgorithm: totalLineCount > 4000 ? 'legacy' : 'advanced',
                 experimental: { showMoves: false },
                 ignoreTrimWhitespace: false,
                 hideUnchangedRegions: { enabled: false },

@@ -674,8 +674,9 @@
 /* Beyond Compare style unified multi-line gap chunk container */
 .diffx-gap-gutter-chunk {
   position: absolute;
-  left: 0;
-  width: 100%;
+  right: 1px;
+  left: auto;
+  width: 14px;
   cursor: pointer;
   pointer-events: auto !important;
   user-select: none;
@@ -690,7 +691,7 @@
 /* Beyond Compare style connecting vertical bracket line alongside multi-line diffs */
 .diffx-gap-bracket-line {
   position: absolute;
-  left: 7px;
+  left: 6px;
   top: 4px;
   bottom: 4px;
   width: 2px;
