@@ -123,7 +123,17 @@ export const App: React.FC = () => {
       const res = await window.diffxAPI.checkForUpdates(updateFeedUrl);
       setUpdateInfo(res);
       if (res.updateAvailable) {
-        setUpdateModalOpen(true);
+        let dismissedVersion = '';
+        try {
+          dismissedVersion = localStorage.getItem('mdiff_dismissed_update_version') || '';
+        } catch {
+          dismissedVersion = '';
+        }
+        // On startup auto-check, skip popup if user clicked "Don't show again" for this version,
+        // while keeping updateInfo active so the Help tab green dot remains visible.
+        if (!silentOnUpToDate || dismissedVersion !== res.latestVersion) {
+          setUpdateModalOpen(true);
+        }
       } else if (!silentOnUpToDate) {
         setUpdateModalOpen(true);
       }
@@ -748,6 +758,16 @@ export const App: React.FC = () => {
       <UpdateModal
         isOpen={updateModalOpen}
         onClose={() => setUpdateModalOpen(false)}
+        onDismissForever={() => {
+          try {
+            if (updateInfo?.latestVersion) {
+              localStorage.setItem('mdiff_dismissed_update_version', updateInfo.latestVersion);
+            }
+          } catch {
+            // ignore
+          }
+          setUpdateModalOpen(false);
+        }}
         updateInfo={updateInfo}
         isChecking={isCheckingUpdates}
         feedUrl={updateFeedUrl}

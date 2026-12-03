@@ -1,7 +1,7 @@
-# mDiff v10.0.1 Release & Delivery Dossier
+# mDiff v10.1 Release & Delivery Dossier
 
-**Release Version**: `v10.0.1`  
-**Release Tag**: `v10.0.1`  
+**Release Version**: `v10.1`  
+**Release Tag**: `v10.1`  
 **Application Name**: **mDiff** (Mavenir Diff Comparison Suite)  
 **Date**: December 3, 2026  
 **Author**: im_arg  
@@ -28,6 +28,7 @@
 - **Stacked Vertical Line Inspection**: Upgraded `LineDetailInspector` so Left and Right lines stack vertically in a shared horizontal scroll pane, aligning every character 1:1 vertically with inline `⇨` / `⇦` copy buttons.
 - **Capture-Phase Drag-and-Drop**: Added `onDragOverCapture` / `onDropCapture` handlers and safe directory-drop error handling across **Text Compare** and **Config & XML Compare** so dragging files works over both empty panes and active editors.
 - **Real-Time Update Download Progress & Install Prompt**: `UpdateModal` and `app:download-and-install-update` now stream the installer with live MB / percentage progress bar and prompt with a **Proceed with Installation** confirmation button once downloaded.
+- **Persistent Update Notification & "Don't show again"**: Startup update pop-ups display **"New Update Available — Please download it."**; clicking **"Don't show again"** suppresses future startup pop-ups for that version while keeping the green indicator dot active on the **Help** menu tab.
 
 ---
 

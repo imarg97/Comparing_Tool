@@ -91,7 +91,7 @@ if __name__ == '__main__':
     nsi_script = os.path.join(REPO_DIR, 'scripts', 'installer.nsi')
     if os.path.exists(makensis_bin) and os.path.exists(nsi_script):
         print("Compiling Windows x64 Program Files Setup Installer...")
-        os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-10.0.1.exe -DSRCDIR=../release/win-unpacked {nsi_script}")
+        os.system(f"{makensis_bin} -DOUTFILE=../release/mDiff-Setup-10.1.0.exe -DSRCDIR=../release/win-unpacked {nsi_script}")
 
     # 2. Package Streamlined Portable Archives
     clean_zip_folder(

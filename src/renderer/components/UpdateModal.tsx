@@ -5,6 +5,7 @@ import { UpdateCheckResult, UpdateDownloadProgress } from '@shared/types.js';
 interface UpdateModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onDismissForever?: () => void;
   updateInfo: UpdateCheckResult | null;
   isChecking: boolean;
   feedUrl: string;
@@ -15,6 +16,7 @@ interface UpdateModalProps {
 export const UpdateModal: React.FC<UpdateModalProps> = ({
   isOpen,
   onClose,
+  onDismissForever,
   updateInfo,
   isChecking,
   feedUrl,
@@ -112,7 +114,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                  New Update Available: v{updateInfo?.latestVersion}
+                  New Update Available: v{updateInfo?.latestVersion} — Please download it.
                 </div>
                 <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
                   You are currently running <span className="font-mono font-semibold">v{updateInfo?.currentVersion}</span>.
@@ -128,7 +130,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   Internal Update Server Unreachable (Offline Mode)
                 </div>
                 <div className="text-[11px] text-amber-800 dark:text-amber-300">
-                  Running <span className="font-mono font-semibold">v{updateInfo?.currentVersion || '10.0.1'}</span>. Connect to Mavenir VPN or configure your internal update feed URL below.
+                  Running <span className="font-mono font-semibold">v{updateInfo?.currentVersion || '10.1'}</span>. Connect to Mavenir VPN or configure your internal update feed URL below.
                 </div>
               </div>
             </div>
@@ -137,7 +139,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-blue-900 dark:text-blue-200">
-                  mDiff is Up to Date (v{updateInfo?.currentVersion || '10.0.1'})
+                  mDiff is Up to Date (v{updateInfo?.currentVersion || '10.1'})
                 </div>
                 <div className="text-[11px] text-blue-800 dark:text-blue-300">
                   You are running the latest verified enterprise release.
@@ -216,6 +218,15 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           </button>
 
           <div className="flex items-center space-x-2">
+            {isAvailable && !isDownloading && !downloadedFilePath && onDismissForever && (
+              <button
+                onClick={onDismissForever}
+                title="Hide this startup pop-up (Help tab will still show a green dot)"
+                className="px-2.5 py-1.5 rounded text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition cursor-pointer"
+              >
+                Don&apos;t show again
+              </button>
+            )}
             <button
               onClick={onClose}
               className="px-3 py-1.5 rounded text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition cursor-pointer"

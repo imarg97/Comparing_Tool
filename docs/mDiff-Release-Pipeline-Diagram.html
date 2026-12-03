@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mDiff Enterprise Release &amp; Auto-Update Pipeline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 32px;
+      line-height: 1.45;
+    }
+    .canvas {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+    .title { font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.4px; }
+    .subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+    .badge-group { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .badge.green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .print-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+      color: #fff;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #1e293b; }
+
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr 44px 1fr 44px 1fr;
+      align-items: stretch;
+      gap: 0;
+    }
+    .stage {
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .stage-header {
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .stage-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .s1 { border-color: #93c5fd; }
+    .s1 .stage-header { background: #eff6ff; color: #1e3a8a; }
+    .s1 .stage-num { background: #2563eb; }
+
+    .s2 { border-color: #c4b5fd; }
+    .s2 .stage-header { background: #f5f3ff; color: #4c1d95; }
+    .s2 .stage-num { background: #7c3aed; }
+
+    .s3 { border-color: #fcd34d; }
+    .s3 .stage-header { background: #fffbeb; color: #78350f; }
+    .s3 .stage-num { background: #d97706; }
+
+    .s4 { border-color: #6ee7b7; }
+    .s4 .stage-header { background: #ecfdf5; color: #064e3b; }
+    .s4 .stage-num { background: #059669; }
+
+    .stage-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .box-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+    .box-desc {
+      font-size: 11px;
+      color: #475569;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    .arrow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .arrow-svg { width: 32px; height: 24px; }
+
+    .bottom-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+    .panel h3 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel ul { padding-left: 16px; font-size: 11.5px; color: #334155; }
+    .panel li { margin-bottom: 4px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .canvas { box-shadow: none; border: none; padding: 12px; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="header">
+      <div>
+        <div class="title">mDiff Enterprise Release &amp; Auto-Update Pipeline</div>
+        <div class="subtitle">End-to-end automated build, internal Mavenir server delivery, and 1-click desktop/web rollout (v10.0.1)</div>
+      </div>
+      <div class="badge-group">
+        <span class="badge">Local-First &amp; Air-Gapped Ready</span>
+        <span class="badge green">Zero Manual File Sharing</span>
+        <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="pipeline-row">
+      <!-- Stage 1 -->
+      <div class="stage s1">
+        <div class="stage-header"><span class="stage-num">1</span> Build &amp; QA (Dev MacBook)</div>
+        <div class="stage-body">
+          <div class="box">
+            <div class="box-title">Code &amp; Automated Gate</div>
+            <div class="box-desc">Implement fix + bump version. Run <span class="code">npm test</span> (117 unit tests) &amp; <span class="code">tsc --noEmit</span> (0 errors).</div>
+          </div>
+          <div class="box">
+            <div class="box-title">Package Artifacts</div>
+            <div class="box-desc">
+              • <span class="code">mDiff-Setup-10.0.1.exe</span> (Installer)<br/>
+              • <span class="code">mDiff-windows-x64.zip</span> (Portable)<br/>
+              • <span class="code">mDiff-internal-web-deployment.tar.gz</span><br/>
+              • 9 PDF Guides &amp; Release Notes
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">GitHub &amp; Vercel Mirror</div>
+            <div class="box-desc">Push <span class="code">main</span> + tag <span class="code">v10.0.1</span> → auto-deploys web preview (<span class="code">diffx.vercel.app</span>) &amp; GitHub Releases.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg class="arrow-svg" viewBox="0 0 36 24" fill="none">
+          <path d="M2 12h28m0 0-7-6m7 6-7 6" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>3 Files</span>
+      </div>
+
+      <!-- Stage 2 -->
+      <div class="stage s2">
+        <div class="stage-header"><span class="stage-num">2</span> Secure VPN Transfer</div>
+        <div class="stage-body">
+          <div class="box">
+            <div class="box-title">Mavenir Work Laptop</div>
+            <div class="box-desc">Copy the 3 release files from Dev MacBook to Mavenir laptop (no corporate GitHub access required).</div>
+          </div>
+          <div class="box">
+            <div class="box-title">Connect Mavenir VPN</div>
+            <div class="box-desc">Authenticate to internal corporate network to reach <span class="code">10.10.84.22</span>.</div>
+          </div>
+          <div class="box">
+            <div class="box-title">SCP to Internal Server</div>
+            <div class="box-desc">
+              Upload web bundle to <span class="code">/root/mDiff/</span> and installer/zip directly to <span class="code">/root/mDiff/dist/downloads/</span>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg class="arrow-svg" viewBox="0 0 36 24" fill="none">
+          <path d="M2 12h28m0 0-7-6m7 6-7 6" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Deploy</span>
+      </div>
+
+      <!-- Stage 3 -->
+      <div class="stage s3">
+        <div class="stage-header"><span class="stage-num">3</span> Internal Server (10.10.84.22)</div>
+        <div class="stage-body">
+          <div class="box">
+            <div class="box-title">Extract &amp; Restart (Single Folder)</div>
+            <div class="box-desc">
+              <span class="code">./stop-server.sh</span><br/>
+              <span class="code">tar --strip-components=1 -xzf ...tar.gz</span><br/>
+              <span class="code">./start-server.sh 8097</span>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Live Endpoints on Port 8097</div>
+            <div class="box-desc">
+              • Web App: <span class="code">http://10.10.84.22:8097</span><br/>
+              • Update Feed: <span class="code">/version.json</span><br/>
+              • Downloads: <span class="code">/downloads/*.exe|zip</span>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Verify Live Feed</div>
+            <div class="box-desc"><span class="code">curl http://10.10.84.22:8097/version.json</span> confirms <span class="code">"version": "10.0.1"</span> &amp; HTTP 200.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg class="arrow-svg" viewBox="0 0 36 24" fill="none">
+          <path d="M2 12h28m0 0-7-6m7 6-7 6" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Poll</span>
+      </div>
+
+      <!-- Stage 4 -->
+      <div class="stage s4">
+        <div class="stage-header"><span class="stage-num">4</span> End-User Auto-Update</div>
+        <div class="stage-body">
+          <div class="box">
+            <div class="box-title">Automatic Version Check</div>
+            <div class="box-desc">On app launch (or <b>Help → Check for Updates</b>), mDiff checks <span class="code">/version.json</span> (2.5s timeout; silent offline).</div>
+          </div>
+          <div class="box">
+            <div class="box-title">Green Badge &amp; Streaming Progress</div>
+            <div class="box-desc">Update Center pops up with release notes. Clicking <b>Download Update</b> streams the EXE with live <b>MB / %</b> progress bar.</div>
+          </div>
+          <div class="box">
+            <div class="box-title">Clean In-Place Upgrade</div>
+            <div class="box-desc">Clicking <b>Proceed with Installation</b> closes running <span class="code">mDiff.exe</span> and upgrades <span class="code">C:\Program Files\mDiff\</span> cleanly.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="panel">
+        <h3>Key Architectural Benefits</h3>
+        <ul>
+          <li><b>Zero Manual Redistribution:</b> Employees installed once; every future release auto-notifies inside mDiff.</li>
+          <li><b>100% Air-Gapped Safe:</b> Comparison data never leaves the local machine; update checks use only the internal Mavenir server (<span class="code">10.10.84.22:8097</span>).</li>
+          <li><b>Dual Delivery:</b> Available as a Program Files desktop installer (<span class="code">.exe</span>), zero-admin portable <span class="code">.zip</span>, and browser web portal.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Safe Pre-Rollout Testing (Before Production Users See It)</h3>
+        <ul>
+          <li>Place a temporary <span class="code">test-version.json</span> on <span class="code">10.10.84.22:8097</span> while keeping <span class="code">version.json</span> at the current version.</li>
+          <li>In mDiff → <b>Help → Check for Updates → Configure URL</b>, point your own app to <span class="code">/test-version.json</span> and click <b>Check Now</b>.</li>
+          <li>Verify the green badge, download progress bar, and upgrade installer before overwriting <span class="code">version.json</span> for the whole team.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
