@@ -27,8 +27,8 @@
 - **Natural Numeric Folder Sorting**: Upgraded `sortEntries` with `{ numeric: true, sensitivity: 'base' }` so numbered folders and files (e.g. `CRDLDB-2` before `CRDLDB-10`) sort in natural order while keeping directories grouped above files.
 - **Stacked Vertical Line Inspection**: Upgraded `LineDetailInspector` so Left and Right lines stack vertically in a shared horizontal scroll pane, aligning every character 1:1 vertically with inline `⇨` / `⇦` copy buttons.
 - **Capture-Phase Drag-and-Drop**: Added `onDragOverCapture` / `onDropCapture` handlers and safe directory-drop error handling across **Text Compare** and **Config & XML Compare** so dragging files works over both empty panes and active editors.
-- **Real-Time Update Download Progress & Install Prompt**: `UpdateModal` and `app:download-and-install-update` now stream the installer with live MB / percentage progress bar and prompt with a **Proceed with Installation** confirmation button once downloaded.
-- **Persistent Update Notification & "Don't show again"**: Startup update pop-ups display **"New Update Available — Please download it."**; clicking **"Don't show again"** suppresses future startup pop-ups for that version while keeping the green indicator dot active on the **Help** menu tab.
+- **Real-Time Update Download Progress & Install Prompt**: `UpdateModal` and `app:download-and-install-update` now stream the installer with live MB / percentage progress bar, prompt with **Proceed with Installation**, and automatically close any running `mDiff.exe` before upgrading.
+- **Smart Update Notification & "Don't Show Again"**: On startup, mDiff pops up when an update is available (`Please download it`). Clicking **Don't show again** silences future startup pop-ups for that version while keeping a **green dot** indicator on the **Help** tab.
 
 ---
 

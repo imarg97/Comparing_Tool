@@ -123,15 +123,14 @@ export const App: React.FC = () => {
       const res = await window.diffxAPI.checkForUpdates(updateFeedUrl);
       setUpdateInfo(res);
       if (res.updateAvailable) {
-        let dismissedVersion = '';
+        let dismissedVer = '';
         try {
-          dismissedVersion = localStorage.getItem('mdiff_dismissed_update_version') || '';
+          dismissedVer = localStorage.getItem('mdiff_dismissed_update_version') || '';
         } catch {
-          dismissedVersion = '';
+          dismissedVer = '';
         }
-        // On startup auto-check, skip popup if user clicked "Don't show again" for this version,
-        // while keeping updateInfo active so the Help tab green dot remains visible.
-        if (!silentOnUpToDate || dismissedVersion !== res.latestVersion) {
+        // On manual check (silentOnUpToDate=false) always open; on startup, respect "Don't show again" for that version
+        if (!silentOnUpToDate || dismissedVer !== res.latestVersion) {
           setUpdateModalOpen(true);
         }
       } else if (!silentOnUpToDate) {
@@ -758,21 +757,19 @@ export const App: React.FC = () => {
       <UpdateModal
         isOpen={updateModalOpen}
         onClose={() => setUpdateModalOpen(false)}
-        onDismissForever={() => {
-          try {
-            if (updateInfo?.latestVersion) {
-              localStorage.setItem('mdiff_dismissed_update_version', updateInfo.latestVersion);
-            }
-          } catch {
-            // ignore
-          }
-          setUpdateModalOpen(false);
-        }}
         updateInfo={updateInfo}
         isChecking={isCheckingUpdates}
         feedUrl={updateFeedUrl}
         onUpdateFeedUrl={handleUpdateFeedUrl}
         onCheckNow={() => handleCheckForUpdates(false)}
+        onDismissVersion={(version) => {
+          try {
+            localStorage.setItem('mdiff_dismissed_update_version', version);
+          } catch {
+            // ignore
+          }
+          setUpdateModalOpen(false);
+        }}
       />
     </div>
   );

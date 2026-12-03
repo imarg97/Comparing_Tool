@@ -23,7 +23,8 @@ if os.path.isdir(ROOT_DIST):
 
 # Write version.json manifest for in-app Check for Updates feed
 with open(os.path.join(REPO_DIR, 'package.json'), 'r', encoding='utf-8') as pf:
-    pkg_version = json.load(pf).get('version', '9.0.0')
+    raw_ver = json.load(pf).get('version', '10.1.0')
+    pkg_version = raw_ver[:-2] if raw_ver.endswith('.0') and raw_ver.count('.') == 2 else raw_ver
 
 version_manifest = {
     'version': pkg_version,

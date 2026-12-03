@@ -3,7 +3,7 @@
 
 ; Define defaults if not provided via command line
 !ifndef OUTFILE
-  !define OUTFILE "../release/mDiff-Setup-10.1.0.exe"
+  !define OUTFILE "../release/mDiff-Setup-10.1.exe"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "../release/win-unpacked"

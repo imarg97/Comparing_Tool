@@ -513,7 +513,7 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
       return false;
     },
     checkForUpdates: async (feedUrl?: string) => {
-      const currentVersion = '10.1.0';
+      const currentVersion = '10.1';
       const targetUrl = feedUrl || './version.json';
       try {
         const controller = new AbortController();
@@ -551,7 +551,7 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
         };
       }
     },
-    getAppVersion: async () => '10.1.0',
+    getAppVersion: async () => '10.1',
     getPlatform: async () => 'browser',
     isBrowser: true,
   };

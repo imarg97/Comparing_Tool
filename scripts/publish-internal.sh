@@ -12,7 +12,7 @@ echo " Publishing mDiff Release to ${SERVER_HOST}:${PORT}"
 echo "=================================================="
 
 scp release/mDiff-internal-web-deployment.tar.gz "${SERVER_HOST}:${SERVER_DIR}/"
-scp release/mDiff-Setup-10.1.0.exe release/mDiff-windows-x64.zip "${SERVER_HOST}:${SERVER_DIR}/mdiff/dist/downloads/" 2>/dev/null || true
+scp release/mDiff-Setup-10.1.exe release/mDiff-windows-x64.zip "${SERVER_HOST}:${SERVER_DIR}/mdiff/dist/downloads/" 2>/dev/null || true
 
 ssh "${SERVER_HOST}" "cd ${SERVER_DIR} && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && ./stop-server.sh || true && ./start-server.sh ${PORT}"
 

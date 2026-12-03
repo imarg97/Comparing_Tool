@@ -5,23 +5,23 @@ import { UpdateCheckResult, UpdateDownloadProgress } from '@shared/types.js';
 interface UpdateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onDismissForever?: () => void;
   updateInfo: UpdateCheckResult | null;
   isChecking: boolean;
   feedUrl: string;
   onUpdateFeedUrl: (url: string) => void;
   onCheckNow: () => void;
+  onDismissVersion?: (version: string) => void;
 }
 
 export const UpdateModal: React.FC<UpdateModalProps> = ({
   isOpen,
   onClose,
-  onDismissForever,
   updateInfo,
   isChecking,
   feedUrl,
   onUpdateFeedUrl,
   onCheckNow,
+  onDismissVersion,
 }) => {
   const [editingFeed, setEditingFeed] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -114,7 +114,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                  New Update Available: v{updateInfo?.latestVersion} — Please download it.
+                  New Update Available: v{updateInfo?.latestVersion} — Please download it
                 </div>
                 <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
                   You are currently running <span className="font-mono font-semibold">v{updateInfo?.currentVersion}</span>.
@@ -218,11 +218,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           </button>
 
           <div className="flex items-center space-x-2">
-            {isAvailable && !isDownloading && !downloadedFilePath && onDismissForever && (
+            {isAvailable && onDismissVersion && updateInfo?.latestVersion && !isDownloading && !downloadedFilePath && (
               <button
-                onClick={onDismissForever}
-                title="Hide this startup pop-up (Help tab will still show a green dot)"
-                className="px-2.5 py-1.5 rounded text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition cursor-pointer"
+                onClick={() => onDismissVersion(updateInfo.latestVersion)}
+                title="Hide this startup popup (green dot remains in Help menu)"
+                className="px-2.5 py-1.5 rounded text-[11px] text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 transition cursor-pointer"
               >
                 Don&apos;t show again
               </button>
