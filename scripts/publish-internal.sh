@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # mDiff v9.0.0 — One-Command Internal Mavenir Server Release Publisher
-# Eliminates manual zipping / WhatsApp / SharePoint transfers.
+# Eliminates manual file transfers and deploys directly to the internal server.
 set -euo pipefail
 
 SERVER_HOST="${MDIFF_SERVER_HOST:-root@10.10.84.22}"

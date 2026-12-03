@@ -277,7 +277,7 @@ def main():
         ('ENTERPRISE-SECURITY.md', 'mDiff-Enterprise-Security-Compliance.pdf', 'mDiff Enterprise Security & Compliance'),
         ('SECURITY-AUDIT-REPORT.md', 'mDiff-Security-Audit-Report.pdf', 'mDiff Security Audit & Assessment Report'),
         ('DEPLOYMENT-GUIDE.md', 'mDiff-Deployment-Guide.pdf', 'mDiff Deployment & Infrastructure Guide'),
-        ('DEVELOPER-RELEASE-AND-UPDATE-GUIDE.md', 'mDiff-Developer-Release-and-Update-Guide.pdf', 'mDiff Developer Release & Auto-Update Guide'),
+        ('DEVELOPER-RELEASE-GUIDE.md', 'mDiff-Developer-Release-Guide.pdf', 'mDiff Developer & Release Operations Guide'),
     ]
 
     for md_file, pdf_file, title in mappings:
