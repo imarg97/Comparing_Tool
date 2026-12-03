@@ -27,7 +27,6 @@ with open(os.path.join(REPO_DIR, 'package.json'), 'r', encoding='utf-8') as pf:
 
 version_manifest = {
     'version': pkg_version,
-    'buildStamp': datetime.now().strftime('%Y-%m-%d %H:%M'),
     'publishedAt': datetime.now().strftime('%Y-%m-%d'),
     'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
     'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',

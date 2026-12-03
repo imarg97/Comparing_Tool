@@ -224,7 +224,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div className="flex items-center space-x-2">
               <span className="px-2 py-0.5 rounded font-mono text-[11px] font-semibold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                v10.0.0
+                v10.0.1
               </span>
               {onCheckForUpdates && (
                 <button

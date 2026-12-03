@@ -1,7 +1,7 @@
-# mDiff v10.0.0 Release & Delivery Dossier
+# mDiff v10.0.1 Release & Delivery Dossier
 
-**Release Version**: `v10.0.0`  
-**Release Tag**: `v10.0.0`  
+**Release Version**: `v10.0.1`  
+**Release Tag**: `v10.0.1`  
 **Application Name**: **mDiff** (Mavenir Diff Comparison Suite)  
 **Date**: December 3, 2026  
 **Author**: im_arg  

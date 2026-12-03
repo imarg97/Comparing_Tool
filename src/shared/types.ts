@@ -245,7 +245,6 @@ export interface UpdateCheckResult {
 }
 
 declare global {
-  const __MDIFF_BUILD_STAMP__: string | undefined;
   interface Window {
     diffxAPI?: DiffxPreloadAPI;
     mdiffAPI?: DiffxPreloadAPI;
