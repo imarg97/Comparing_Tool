@@ -11,14 +11,14 @@
 
 ## 1. What's New in v9.0.0
 
-### A. Enterprise Software Update Center & Automated Release Pipeline
+### A. Enterprise Software Update Center & Automated Release Pipeline (Direct Server Delivery)
 - **In-App Check for Updates & Auto Pop-Up**:
   - Added **Check for Updates...** directly inside the **Help** menu and **Preferences -> About mDiff** section.
   - Displays a **green status indicator dot / badge** whenever a newer version is published on the internal update feed (`http://10.10.84.22:8097/version.json`) or configured feed URL.
   - Automatically checks on startup (non-blocking 2.5s timeout; silent when offline/air-gapped) and pops up the **Software Update Center** modal with release notes and a direct 1-click download link.
 - **Automated CI/CD & 1-Command Internal Publish**:
   - Added `.github/workflows/release.yml` to automatically run `npm test`, `npm run lint`, compile Windows/Web/PDF artifacts, and publish GitHub Releases on any `v*` tag push.
-  - Added `scripts/publish-internal.sh` and `version.json` manifest generation in `scripts/package-web.py` so updates deploy directly from build to `http://10.10.84.22:8097` without manual file-sharing or SharePoint uploads.
+  - Added `scripts/publish-internal.sh` and `version.json` manifest generation in `scripts/package-web.py` so updates deploy directly from build to `http://10.10.84.22:8097` without manual file-sharing or SharePoint re-uploads.
 
 ### B. Direct Text Paste & Inline Editing on Empty Panes
 - **Paste Text Without Creating Files**: On empty Left or Right panes in both **Text Compare** and **Config & XML Compare**, users can now press **`Ctrl+V`** directly or click **`Paste / Type Text`** to paste snippets from Notepad++ or any application straight into the side-by-side comparison editor.

@@ -52,6 +52,9 @@ MIME_MAP = {
     '.txt': 'text/plain; charset=utf-8',
     '.xml': 'application/xml; charset=utf-8',
     '.map': 'application/json',
+    '.exe': 'application/vnd.microsoft.portable-executable',
+    '.zip': 'application/zip',
+    '.gz': 'application/gzip',
 }
 
 class MDiffHandler(SimpleHTTPRequestHandler):
@@ -75,6 +78,14 @@ class MDiffHandler(SimpleHTTPRequestHandler):
             return os.path.join(DIST_DIR, 'index.html')
             
         full = os.path.join(DIST_DIR, rel)
+        if rel.startswith('downloads/'):
+            parent_dl = os.path.abspath(os.path.join(SCRIPT_DIR, '..', rel))
+            if os.path.isfile(parent_dl):
+                return parent_dl
+            if os.path.isfile(full):
+                return full
+            return full
+
         if os.path.isdir(full):
             idx = os.path.join(full, 'index.html')
             if os.path.exists(idx):
@@ -86,15 +97,15 @@ class MDiffHandler(SimpleHTTPRequestHandler):
             asset_alt = os.path.join(DIST_DIR, 'assets', rel)
             if os.path.isfile(asset_alt):
                 return asset_alt
-            if not rel.startswith('assets/'):
+            if not rel.startswith('assets/') and not rel.endswith('.json'):
                 return os.path.join(DIST_DIR, 'index.html')
             
         return full
 
     def end_headers(self):
         self.send_header('Access-Control-Allow-Origin', '*')
-        path_lower = self.path.lower()
-        if path_lower.endswith('.html') or path_lower in ('', '/', '/index.html'):
+        path_lower = self.path.lower().split('?', 1)[0]
+        if path_lower.endswith('.html') or path_lower.endswith('version.json') or path_lower in ('', '/', '/index.html'):
             self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         else:
             self.send_header('Cache-Control', 'public, max-age=31536000, immutable')

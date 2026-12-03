@@ -1,150 +1,142 @@
 # mDiff — Developer Installation, Update Pipeline & Release Operations Guide
 
-**Application**: mDiff (Mavenir Diff Comparison Suite)  
+**Application**: mDiff (Mavenir Diff) Comparison Suite  
 **Current Version**: `v9.0.0`  
-**Internal Server**: `bglocp-installer` (`10.10.84.22:8097`)  
-**GitHub Repository**: `https://github.com/imarg97/mdiff`  
-**Audience**: Primary Developer, Backup Engineers, & Release Administrators  
+**Internal Server Host**: `10.10.84.22` (`bglocp-installer`) • **Port**: `8097`  
+**Update Feed URL**: `http://10.10.84.22:8097/version.json`  
+**Target Install Path (Windows)**: `C:\Program Files\mDiff\`  
 
 ---
 
-## 1. End-to-End Architecture (How Updates Reach Every Laptop)
+## 1. Overview: How the Automated Update Pipeline Works
 
-mDiff uses a centralized internal distribution model over the **Mavenir Corporate VPN**:
+mDiff uses a **two-part internal distribution model** designed for corporate air-gapped / VPN networks where company laptops cannot access personal GitHub repositories:
 
-1. **Internal Update & Web Host (`10.10.84.22:8097`)**:
-   - Serves the web version of mDiff at `http://10.10.84.22:8097/`.
-   - Serves the update manifest at `http://10.10.84.22:8097/version.json`.
-   - Serves the Windows Program Files installer at `http://10.10.84.22:8097/downloads/mDiff-Setup-<VERSION>.exe`.
-2. **Installed Desktop Clients (`C:\Program Files\mDiff\mDiff.exe`)**:
-   - Every time an engineer opens mDiff (or clicks **Help -> Check for Updates...**), the app performs a fast 2.5-second check against `http://10.10.84.22:8097/version.json`.
-   - If the server's `version` is newer than the locally installed version, a **green indicator** and **Software Update Center** pop-up appear.
-   - Clicking **Download & Install** downloads the `.exe` directly into `%TEMP%` and launches the installer to upgrade `C:\Program Files\mDiff\` in-place.
-   - If the laptop is off-VPN / air-gapped, the check silently times out with zero disruption.
+1. **Developer Build Station (macOS / Linux / Windows)**: Builds the updated application, runs automated tests, generates `version.json` inside `mDiff-internal-web-deployment.tar.gz`, and compiles `mDiff-Setup-<version>.exe`.
+2. **Internal Mavenir Server (`10.10.84.22:8097`)**: Hosts both the Web App and the Update Feed (`version.json` + `/downloads/mDiff-Setup-<version>.exe`).
+3. **End-User Workstations (`C:\Program Files\mDiff\`)**: Every installed copy of `mDiff.exe` automatically checks `http://10.10.84.22:8097/version.json` on launch (when connected to Mavenir VPN) or via **Help -> Check for Updates...**. When a newer version is detected, a green indicator and pop-up modal appear with a **1-click `Download & Install`** button that upgrades `C:\Program Files\mDiff\` directly.
 
 ---
 
-## 2. One-Time Setup on the Internal Mavenir Server (`10.10.84.22`)
+## 2. One-Time Setup on the Internal Server (`10.10.84.22`)
 
-Any engineer with SSH access to `10.10.84.22` (while connected to **Mavenir VPN**) can perform this one-time setup in under 3 minutes:
+Perform this setup **once** on `bglocp-installer` (`10.10.84.22`). Any team member with VPN + SSH access can run these commands:
 
-### Step 1: Connect to the Internal Server
+### Step 1: Connect to Mavenir VPN and SSH into the Server
 ```bash
 ssh root@10.10.84.22
 ```
 
-### Step 2: Create the Standard Deployment Directory Structure
+### Step 2: Create the Persistent Directory Layout
+Create `/root/mDiff` and `/root/mDiff/downloads`. Keeping `downloads/` outside the `mdiff/` web folder ensures that future web-bundle updates never overwrite or delete `.exe` / `.zip` installers:
 ```bash
 mkdir -p /root/mDiff/downloads
 cd /root/mDiff
 ```
 
-### Step 3: Deploy the Initial `v9.0.0` Web Bundle & Installer
-From your **work laptop** (connected to Mavenir VPN), upload the two release files:
+### Step 3: Transfer Initial Release Files (from Your Work Laptop)
+From your Mavenir work laptop terminal (PowerShell or Git Bash), copy the two release files to `/root/mDiff/`:
 ```bash
 scp mDiff-internal-web-deployment.tar.gz root@10.10.84.22:/root/mDiff/
 scp mDiff-Setup-9.0.0.exe root@10.10.84.22:/root/mDiff/downloads/
 ```
 
-Back on the **server (`10.10.84.22`)**, extract and launch the service on port `8097`:
+### Step 4: Extract and Start the Service on Port `8097`
+Back in your SSH session on `10.10.84.22`:
 ```bash
 cd /root/mDiff
-tar -xvf mDiff-internal-web-deployment.tar.gz
+tar -xf mDiff-internal-web-deployment.tar.gz
 cd mdiff
 chmod +x *.sh *.py
-
-# Link the downloads directory inside dist/ so port 8097 serves both version.json and the .exe
-mkdir -p dist/downloads
-cp -f ../downloads/*.exe dist/downloads/
-
-# Restart the server on port 8097
-./stop-server.sh || true
 ./start-server.sh 8097
 ```
 
-### Step 4: Verify the Update Feed & Installer Download
-Run these two checks from the server (or any browser/terminal on Mavenir VPN):
+### Step 5: Verify Both the Web App and Update Feed
+Run these two verification commands on the server (or from any laptop on Mavenir VPN):
 ```bash
 curl -s http://10.10.84.22:8097/version.json
 curl -I http://10.10.84.22:8097/downloads/mDiff-Setup-9.0.0.exe
 ```
-Expected `version.json` output:
-```json
-{
-  "version": "9.0.0",
-  "publishedAt": "2026-12-03",
-  "downloadUrl": "http://10.10.84.22:8097/downloads/mDiff-Setup-9.0.0.exe",
-  "portableUrl": "http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip",
-  "releaseNotes": "mDiff v9.0.0 Enterprise Release..."
-}
-```
-Once verified, the one-time setup is complete.
+Expected result:
+- `version.json` returns JSON containing `"version": "9.0.0"` and `"downloadUrl": "http://10.10.84.22:8097/downloads/mDiff-Setup-9.0.0.exe"`.
+- `mDiff-Setup-9.0.0.exe` returns `HTTP/1.0 200 OK` with `Content-Length` ~79 MB.
 
 ---
 
-## 3. Developer Workflow: Building & Publishing a Future Update (e.g. `v9.1.0` or `v9.5.0`)
+## 3. Preparing a New Release (Example: `v9.1.0` or `v9.5.0`)
 
-### Scenario A: Developing on Personal MacBook Air -> Deploying via Mavenir Work Laptop
+Follow these steps whenever you want to ship a new version (e.g., `9.1.0` or `9.5.0`):
 
-Because development happens on your **Personal MacBook Air** and Mavenir VPN/server access is on your **Mavenir Work Laptop**, you have **two streamlined options**:
+### Phase A: On the Development Machine (Build & Package)
+1. **Update Version String**: Bump the version to `9.1.0` (or `9.5.0`) across:
+   - `package.json` (`"version": "9.1.0"`)
+   - `src/renderer/components/Header.tsx` (`v9.1.0`)
+   - `src/renderer/views/Home/HomeView.tsx` (`v9.1.0`)
+   - `src/renderer/views/Settings/SettingsView.tsx` (`v9.1.0`)
+   - `scripts/installer.nsi` (`9.1.0.0`, `mDiff-Setup-9.1.0.exe`)
+   - `scripts/package-desktop.py` (`mDiff-Setup-9.1.0.exe`)
+   - `docs/RELEASE-NOTES-v9.1.md` (and `scripts/generate_all_pdfs.py`)
+2. **Verify Code & Tests**:
+   ```bash
+   npm test && npm run lint
+   ```
+   All unit tests and `tsc --noEmit` must exit with `0` errors.
+3. **Build All Packages & `version.json`**:
+   ```bash
+   npm run package
+   python3 scripts/package-web.py
+   python3 scripts/package-desktop.py
+   python3 scripts/generate_all_pdfs.py
+   ```
+   This automatically generates the updated `version.json` inside `mDiff-internal-web-deployment.tar.gz` and compiles `release/mDiff-Setup-9.1.0.exe`.
+4. **Commit & Tag in Git**:
+   ```bash
+   git add -A
+   git commit -m "release(v9.1.0): description of changes"
+   git tag -fa v9.1.0 -m "mDiff v9.1.0 Release"
+   git push origin main --tags -f
+   ```
 
-#### Option 1 (Recommended — Automated via GitHub Releases, Zero Manual Mac-to-Laptop File Copying)
-1. **On Personal MacBook Air (Build & Push)**:
-   - Update version in `package.json`, `scripts/installer.nsi`, `scripts/package-desktop.py`, `Header.tsx`, `SettingsView.tsx`, `HomeView.tsx`, and `docs/`.
-   - Run verification and build:
-     ```bash
-     npm test
-     npm run lint
-     npm run package
-     python3 scripts/package-web.py
-     python3 scripts/package-desktop.py
-     python3 scripts/generate_all_pdfs.py
-     ```
-   - Commit and push with the new version tag (e.g. `v9.1.0`):
-     ```bash
-     git add -A
-     git commit -m "release(v9.1.0): description of update"
-     git tag -fa v9.1.0 -m "mDiff v9.1.0"
-     git push origin main --tags -f
-     git push mdiff main --tags -f
-     ```
-   - GitHub Actions (`.github/workflows/release.yml`) automatically builds and attaches `mDiff-Setup-9.1.0.exe` and `mDiff-internal-web-deployment.tar.gz` to the GitHub Release.
-2. **On Mavenir Work Laptop (Connected to Mavenir VPN)**:
-   - Download the two artifacts directly from `https://github.com/imarg97/mdiff/releases/tag/v9.1.0` (or pull via `curl`), then push to `10.10.84.22`:
-     ```bash
-     scp mDiff-internal-web-deployment.tar.gz root@10.10.84.22:/root/mDiff/
-     scp mDiff-Setup-9.1.0.exe root@10.10.84.22:/root/mDiff/downloads/
-     ssh root@10.10.84.22 "cd /root/mDiff && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && mkdir -p dist/downloads && cp -f ../downloads/*.exe dist/downloads/ && ./stop-server.sh || true && ./start-server.sh 8097"
-     ```
-
-#### Option 2 (Direct Artifact Transfer if GitHub is Restricted on Work Laptop)
-1. On **Personal MacBook Air**: Run `npm run package && python3 scripts/package-web.py && python3 scripts/package-desktop.py`.
-2. Copy **only 2 files** from `release/` to your **Mavenir Work Laptop** (via approved internal drive / AirDrop / OneDrive):
-   - `release/mDiff-internal-web-deployment.tar.gz` (~1.5 MB)
-   - `release/mDiff-Setup-9.1.0.exe` (~75 MB)
-3. Connect **Mavenir Work Laptop** to **Mavenir VPN** and run:
+### Phase B: Transfer to Work Laptop & Publish to `10.10.84.22`
+Because corporate laptops cannot access personal GitHub repositories directly:
+1. Copy **only these two files** from the build machine's `release/` folder to your Mavenir work laptop (via USB drive, local network transfer, or approved corporate storage):
+   - `mDiff-internal-web-deployment.tar.gz` (~1.5 MB)
+   - `mDiff-Setup-9.1.0.exe` (~75 MB)
+2. Connect your Mavenir work laptop to **Mavenir VPN**.
+3. Run the 2-step upload and restart:
    ```bash
    scp mDiff-internal-web-deployment.tar.gz root@10.10.84.22:/root/mDiff/
    scp mDiff-Setup-9.1.0.exe root@10.10.84.22:/root/mDiff/downloads/
-   ssh root@10.10.84.22 "cd /root/mDiff && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && mkdir -p dist/downloads && cp -f ../downloads/*.exe dist/downloads/ && ./stop-server.sh || true && ./start-server.sh 8097"
+   ssh root@10.10.84.22 "cd /root/mDiff && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && ./stop-server.sh || true && ./start-server.sh 8097"
    ```
+   *(If deploying directly from a machine that already has SSH access to `10.10.84.22`, simply run `./scripts/publish-internal.sh`.)*
 
 ---
 
-## 4. Backup / Remote Delegation Runbook (For Colleagues When Primary Developer is Away)
+## 4. Backup Operator Handover Checklist (When Primary Developer is Remote/Away)
 
-If the primary developer is on leave and a colleague needs to publish an already-built release to `10.10.84.22:8097`:
+If you are away or unavailable, any colleague with Mavenir VPN + SSH access to `10.10.84.22` can publish a release in **under 2 minutes**:
 
-1. Connect to **Mavenir VPN**.
-2. Obtain `mDiff-internal-web-deployment.tar.gz` and `mDiff-Setup-<VERSION>.exe` from the release repository (`https://github.com/imarg97/mdiff/releases`).
-3. Run the 3 commands below from any terminal (Git Bash / PowerShell / macOS Terminal):
+1. **Prerequisites**:
+   - Mavenir VPN connected
+   - SSH credentials for `root@10.10.84.22`
+   - The two release files (`mDiff-internal-web-deployment.tar.gz` and `mDiff-Setup-<version>.exe`)
+2. **Exact Commands to Run**:
    ```bash
    scp mDiff-internal-web-deployment.tar.gz root@10.10.84.22:/root/mDiff/
-   scp mDiff-Setup-<VERSION>.exe root@10.10.84.22:/root/mDiff/downloads/
-   ssh root@10.10.84.22 "cd /root/mDiff && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && mkdir -p dist/downloads && cp -f ../downloads/*.exe dist/downloads/ && ./stop-server.sh || true && ./start-server.sh 8097"
+   scp mDiff-Setup-<version>.exe root@10.10.84.22:/root/mDiff/downloads/
+   ssh root@10.10.84.22 "cd /root/mDiff && tar -xf mDiff-internal-web-deployment.tar.gz && cd mdiff && chmod +x *.sh *.py && ./stop-server.sh || true && ./start-server.sh 8097"
    ```
-4. Confirm live status:
-   ```bash
-   curl -s http://10.10.84.22:8097/version.json
-   ```
-5. Every mDiff desktop installation across the company will now detect the new version automatically on next launch or when clicking **Help -> Check for Updates...**.
+3. **Confirm Live**:
+   - Open `http://10.10.84.22:8097/version.json` in Chrome/Edge and confirm `"version"` shows `<version>`.
+   - Open `mDiff` on any Windows laptop -> **Help -> Check for Updates...** -> verify the green **"Update Available"** pop-up appears and **Download & Install** launches the new setup.
+
+---
+
+## 5. End-User Installation & Upgrade Experience (`C:\Program Files\mDiff\`)
+
+- **First-Time Install**: Users run `mDiff-Setup-9.0.0.exe` once (or IT deploys silently via `mDiff-Setup-9.0.0.exe /S`). It installs into `C:\Program Files\mDiff\` and registers `mDiff` in Windows Add/Remove Programs.
+- **Subsequent Updates (`v9.1.0`, `v9.5.0`, etc.)**:
+  - Users do **not** need manual links or file-sharing messages.
+  - When connected to Mavenir VPN, mDiff notifies them automatically on startup (and shows a green dot on **Help**).
+  - Clicking **Download & Install** fetches the new setup from `10.10.84.22:8097/downloads/` and upgrades `C:\Program Files\mDiff\` in place.
