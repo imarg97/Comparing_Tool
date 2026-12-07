@@ -1,7 +1,7 @@
 # mDiff — Developer Release & Internal Update Operations Guide
 
 **Application**: mDiff (Mavenir Diff Comparison Suite)  
-**Version**: `v9.0.0`  
+**Version**: `v10.5`  
 **Internal Update Server**: `http://10.10.84.22:8097` (`bglocp-installer`)  
 **Audience**: Lead Developers, Release Managers, & Backup Operations Engineers  
 
@@ -12,7 +12,7 @@
 mDiff is designed for **air-gapped / corporate VPN environments** where Mavenir work laptops cannot access external personal GitHub repositories. Instead of manually distributing installers to every engineer, mDiff uses a **centralized internal update feed** hosted on the Mavenir lab server (`10.10.84.22:8097`):
 
 1. Every desktop installation (`C:\Program Files\mDiff\mDiff.exe`) automatically checks `http://10.10.84.22:8097/version.json` on startup (with a non-blocking 2.5-second timeout) or when a user clicks **Help -> Check for Updates...**.
-2. If `version.json` reports a newer version (e.g. `9.1.0` > `9.0.0`), mDiff displays a **green update badge** and pops up the **Software Update Center**.
+2. If `version.json` reports a newer version (e.g. `9.1.0` > `10.5`), mDiff displays a **green update badge** and pops up the **Software Update Center**.
 3. Clicking **Download & Install** downloads the new `mDiff-Setup-<version>.exe` directly from `http://10.10.84.22:8097/downloads/` into `%TEMP%` and launches the installer to upgrade `C:\Program Files\mDiff\` in place.
 
 ---
@@ -33,15 +33,15 @@ mkdir -p /root/mDiff/downloads
 cd /root/mDiff
 ```
 
-### Step 2.3 — Deploy the Initial `v9.0.0` Bundle
+### Step 2.3 — Deploy the Initial `v10.5` Bundle
 Copy these **two files** from your local `release/` folder to `/root/mDiff/` on the server (using `scp` or WinSCP):
 1. `mDiff-internal-web-deployment.tar.gz` (~1.5 MB — contains the web app + `version.json` + server scripts)
-2. `mDiff-Setup-9.0.0.exe` (~75 MB — official Windows `C:\Program Files\mDiff\` installer)
+2. `mDiff-Setup-10.5.exe` (~75 MB — official Windows `C:\Program Files\mDiff\` installer)
 
 Example `scp` commands from your Mavenir work laptop:
 ```bash
 scp mDiff-internal-web-deployment.tar.gz root@10.10.84.22:/root/mDiff/
-scp mDiff-Setup-9.0.0.exe root@10.10.84.22:/root/mDiff/downloads/
+scp mDiff-Setup-10.5.exe root@10.10.84.22:/root/mDiff/downloads/
 ```
 
 ### Step 2.4 — Extract, Link Downloads, and Start the Service
@@ -54,7 +54,7 @@ chmod +x *.sh *.py
 
 # Expose the Windows installer under dist/downloads/ so the web server serves it
 mkdir -p dist/downloads
-cp -f /root/mDiff/downloads/mDiff-Setup-9.0.0.exe dist/downloads/
+cp -f /root/mDiff/downloads/mDiff-Setup-10.5.exe dist/downloads/
 
 # Start the server on port 8097
 ./stop-server.sh || true
@@ -69,24 +69,24 @@ curl http://10.10.84.22:8097/version.json
 Expected JSON response:
 ```json
 {
-  "version": "9.0.0",
+  "version": "10.5",
   "publishedAt": "2026-12-03",
-  "downloadUrl": "http://10.10.84.22:8097/downloads/mDiff-Setup-9.0.0.exe",
+  "downloadUrl": "http://10.10.84.22:8097/downloads/mDiff-Setup-10.5.exe",
   "portableUrl": "http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip",
-  "releaseNotes": "mDiff v9.0.0 Enterprise Release: ..."
+  "releaseNotes": "mDiff v10.5 Enterprise Release: ..."
 }
 ```
-Also verify `http://10.10.84.22:8097/downloads/mDiff-Setup-9.0.0.exe` downloads cleanly. Your one-time setup is now complete!
+Also verify `http://10.10.84.22:8097/downloads/mDiff-Setup-10.5.exe` downloads cleanly. Your one-time setup is now complete!
 
 ---
 
-## 3. Standard Developer Update Workflow (Example: Releasing `v9.1.0` or `v9.5.0`)
+## 3. Standard Developer Update Workflow (Example: Releasing `v10.6` or `v9.5.0`)
 
-Whenever you want to release a new update (for example, **`v9.1.0`** or **`v9.5.0`**) from your development MacBook Air to your Mavenir work laptop and internal server:
+Whenever you want to release a new update (for example, **`v10.6`** or **`v9.5.0`**) from your development MacBook Air to your Mavenir work laptop and internal server:
 
 ### Phase A — Build & Package on Personal Development MacBook Air
 1. **Apply Code Changes & Bump Version** (e.g. `9.1.0`):
-   - Update `"version": "9.1.0"` in `package.json`, UI badges (`Header.tsx`, `SettingsView.tsx`, `HomeView.tsx`), `scripts/installer.nsi`, `scripts/package-desktop.py`, and `docs/RELEASE-NOTES-v9.1.md`.
+   - Update `"version": "10.6"` in `package.json`, UI badges (`Header.tsx`, `SettingsView.tsx`, `HomeView.tsx`), `scripts/installer.nsi`, `scripts/package-desktop.py`, and `docs/RELEASE-NOTES-v9.1.md`.
 2. **Verify Tests & TypeScript**:
    ```bash
    npm test && npm run lint
@@ -129,7 +129,7 @@ Because corporate laptops cannot reach personal GitHub (`github.com/imarg97`), c
    *(Or, if deploying from a Linux/Mac terminal with SSH keys configured, simply run `./scripts/publish-internal.sh`.)*
 
 ### Phase D — Automatic End-User Rollout
-- **No manual emails or file sharing required**: The next time any Mavenir engineer opens **mDiff** while on VPN (or clicks **Help -> Check for Updates...**), mDiff detects `version: "9.1.0"` from `http://10.10.84.22:8097/version.json`, shows the green **Update Available** pop-up, and clicking **Download & Install v9.1.0** automatically downloads and installs the update into `C:\Program Files\mDiff\`.
+- **No manual emails or file sharing required**: The next time any Mavenir engineer opens **mDiff** while on VPN (or clicks **Help -> Check for Updates...**), mDiff detects `version: "10.6"` from `http://10.10.84.22:8097/version.json`, shows the green **Update Available** pop-up, and clicking **Download & Install v10.6** automatically downloads and installs the update into `C:\Program Files\mDiff\`.
 
 ---
 
@@ -151,7 +151,7 @@ If a newly published version needs to be rolled back immediately:
 ```bash
 ssh root@10.10.84.22
 cd /root/mDiff/mdiff/dist
-# Edit version.json back to the previous stable version (e.g. "9.0.0")
-# and ensure the previous mDiff-Setup-9.0.0.exe is in dist/downloads/
+# Edit version.json back to the previous stable version (e.g. "10.5")
+# and ensure the previous mDiff-Setup-10.5.exe is in dist/downloads/
 ```
 No server restart is even required for `version.json` changes — the Python HTTP server serves the updated JSON immediately.

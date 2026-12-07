@@ -1,7 +1,7 @@
 # mDiff — Second Security Audit & Hardening Report
 
 **Application**: mDiff (Mavenir Diff) Comparison Suite  
-**Version**: `v9.0.0`  
+**Version**: `v10.5`  
 **Audit Standard**: Cloudflare Defensive Security Audit Methodology  
 **Target Repository**: `https://github.com/imarg97/mdiff`  
 **Audit Scope**: All Source Code (`src/`), Web Build (`dist/`), Desktop Packages (`release/`), and Windows `.exe`  
@@ -11,9 +11,9 @@
 
 ## 1. Executive Summary
 
-A comprehensive, defense-in-depth **Second Security Audit** was executed across the mDiff codebase and compiled distribution packages (`v9.0.0`). The audit evaluated the application against modern threat vectors in hybrid desktop/web architectures, specifically addressing the safety of enterprise telecom configuration data, operating system integrity, and supply chain security.
+A comprehensive, defense-in-depth **Second Security Audit** was executed across the mDiff codebase and compiled distribution packages (`v10.5`). The audit evaluated the application against modern threat vectors in hybrid desktop/web architectures, specifically addressing the safety of enterprise telecom configuration data, operating system integrity, and supply chain security.
 
-### Key Audit Metrics (v9.0.0 Go-Live Audit — December 3, 2026)
+### Key Audit Metrics (v10.5 Go-Live Audit — December 3, 2026)
 - **Total Threat Boundaries Analyzed**: 4 primary boundaries (Renderer, Preload Bridge, Main Process, OS Filesystem).
 - **Vulnerabilities Identified & Remediated**: 7 of 7 resolved in source code (1 Critical, 2 High, 2 Medium, 2 Low).
 - **Open High or Critical Vulnerabilities**: **0 (Zero)** (`npm audit --omit=dev`: 0 vulnerabilities).
