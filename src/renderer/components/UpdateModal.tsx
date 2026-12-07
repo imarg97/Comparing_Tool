@@ -114,7 +114,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                  New Update Available: v{updateInfo?.latestVersion} — Please download it
+                  New Update Available: v{updateInfo?.latestVersion}
+                  {updateInfo?.buildId ? ` (Build ${updateInfo.buildId})` : ''} — Please download it
                 </div>
                 <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
                   You are currently running <span className="font-mono font-semibold">v{updateInfo?.currentVersion}</span>.

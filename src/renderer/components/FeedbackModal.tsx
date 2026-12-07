@@ -48,6 +48,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [screenshotBlob, setScreenshotBlob] = useState<Blob | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
+  const [emailSentNotice, setEmailSentNotice] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -155,7 +156,27 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     const cc = additionalCc.trim();
     const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
     const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(body)}`;
-    window.open(mailtoUrl, '_self');
+
+    setEmailSentNotice(null);
+    let opened = false;
+    if (window.diffxAPI?.openExternalUrl) {
+      try {
+        opened = await window.diffxAPI.openExternalUrl(mailtoUrl);
+      } catch {
+        opened = false;
+      }
+    }
+    if (!opened) {
+      const link = document.createElement('a');
+      link.href = mailtoUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    setEmailSentNotice(
+      `Mail draft opened for ${recipient}${cc ? ` (CC: ${cc})` : ''}. If your mail client did not launch, click "Copy Email Text" and paste into Outlook.`,
+    );
   };
 
   const handleCopyFullReport = async () => {
@@ -349,6 +370,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               </button>
             )}
           </div>
+
+          {emailSentNotice && (
+            <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px]">
+              {emailSentNotice}
+            </div>
+          )}
 
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-800 dark:text-indigo-300 text-[11px]">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />

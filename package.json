@@ -1,6 +1,7 @@
 {
   "name": "mdiff",
   "version": "10.5.0",
+  "buildId": "20261207222200",
   "description": "mDiff (Mavenir Diff) — Enterprise Desktop & Web Comparison Suite",
   "author": "im_arg",
   "type": "module",

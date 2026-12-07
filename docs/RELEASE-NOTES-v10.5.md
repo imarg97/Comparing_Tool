@@ -18,14 +18,14 @@
   - Validates Helm `values.yaml`, multi-document Kubernetes manifests (`---`), JSON payloads, and XML files in real time.
   - Detects indentation mismatches, leading tabs in YAML, missing colons/brackets, unclosed quotes, and mismatched/unclosed XML tags with exact **Line & Column** coordinates.
   - **Click-to-Jump**: Clicking any error in the diagnostic drawer scrolls and focuses the editor directly on the offending line.
-  - **Beyond Compare Typography & Light/Dark Parity**: Uses crisp `Consolas` medium-bold (`500`) rendering with full syntax token contrast in both Light and Dark modes, `Ctrl/Cmd +` / `Ctrl/Cmd -` / `Ctrl/Cmd + 0` zoom scaling, and a compact single-row toolbar with **Open File / Drag & Drop**, **Format / Indentation**, **Copy**, and **Clear**, opening as its own closeable session tab.
+  - **Beyond Compare Typography & Light/Dark Parity**: Uses crisp `Consolas` medium-bold (`500`) rendering with full syntax token contrast in both Light and Dark modes, `Ctrl/Cmd +` / `Ctrl/Cmd -` / `Ctrl/Cmd + 0` and `Ctrl/Cmd + Mouse Wheel` zoom scaling, capture-phase drag-and-drop on initial launch, and a compact single-row toolbar with **Open File**, **Format / Indentation**, **Copy**, and **Clear**, opening as its own closeable session tab.
 
 ### B. Help → Report Issue / Feedback to Developer
-- **Direct Email Reporting**: Added **Help → Report Issue / Feedback to Developer...** pre-addressed by default to **`anurag.nair@mavenir.com`** with an optional **Additional Recipients (CC)** field (e.g. `xxxxxx.xxxxxx@mavenir.com`), so users can send bug reports or improvement requests via email instead of cluttering Teams chat.
+- **Direct Email Reporting**: Added **Help → Report Issue / Feedback to Developer...** pre-addressed by default to **`anurag.nair@mavenir.com`** with an optional **Additional Recipients (CC)** field (e.g. `xxxxxx.xxxxxx@mavenir.com`), launching the system mail client via native `mailto:` (`shell.openExternal`) so users can send bug reports or improvement requests via email instead of cluttering Teams chat.
 - **Instant Screenshot Paste (`Ctrl+V`)**: Users can press `Ctrl+V` (or attach an image file) inside the modal to preview a screenshot, then click **Send via Email** to open a pre-filled `mailto:` draft (with `v10.5` version, OS metadata, and clipboard-copied screenshot ready to paste).
 
 ### C. Core Stability & Update Experience (Carried Forward)
-- **Startup Update Notification**: Automatically checks `http://10.10.84.22:8097/version.json` on launch, supports **Don't show again for this version**, and keeps a green indicator dot in the **Help** menu when an update is pending.
+- **Startup & Same-Version `buildId` Update Notification**: Automatically checks `http://10.10.84.22:8097/version.json` on launch (detecting both newer versions and newer `buildId` builds of `v10.5`), supports **Don't show again**, and keeps a green indicator dot in the **Help** menu when an update is pending.
 - **NSIS Upgrade & Progress**: Live download progress bar (`%` and MB/s), **Proceed with Installation** launch flow, and automatic termination of running `mDiff.exe` instances before upgrade.
 - **Beyond Compare Parity**: Clean top-of-chunk gutter arrows, bracket bars, proportional overview map, indentation noise suppression, and virtualized large-file diffing.
 

@@ -248,9 +248,12 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     return true;
   });
 
-  // Safe external URL open (http/https only)
+  // Safe external URL open (http/https/mailto)
   ipcMain.handle('system:open-external', async (_event, url: unknown) => {
-    if (typeof url !== 'string' || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+    if (
+      typeof url !== 'string' ||
+      (!url.startsWith('https://') && !url.startsWith('http://') && !url.startsWith('mailto:'))
+    ) {
       return false;
     }
     await shell.openExternal(url);
@@ -260,6 +263,13 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // Check for Updates (Internal Mavenir server feed or configured manifest URL)
   ipcMain.handle('app:check-updates', async (_event, feedUrl?: unknown) => {
     const currentVersion = app.getVersion() || '10.5';
+    let currentBuildId = '';
+    try {
+      const pkgRaw = fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf-8');
+      currentBuildId = String((JSON.parse(pkgRaw) as { buildId?: string }).buildId || '');
+    } catch {
+      currentBuildId = '';
+    }
     const targetUrl =
       typeof feedUrl === 'string' && (feedUrl.startsWith('http://') || feedUrl.startsWith('https://'))
         ? feedUrl
@@ -291,6 +301,7 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       }
       const data = (await resp.json()) as {
         version?: string;
+        buildId?: string;
         tag_name?: string;
         releaseNotes?: string;
         body?: string;
@@ -299,11 +310,17 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
         publishedAt?: string;
       };
       const latest = (data.version || data.tag_name || currentVersion).replace(/^v/i, '');
-      const updateAvailable = compareSemver(latest, currentVersion) > 0;
+      const remoteBuildId = String(data.buildId || '');
+      const semverCmp = compareSemver(latest, currentVersion);
+      const sameVersionNewBuild =
+        semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId !== currentBuildId && remoteBuildId > currentBuildId;
+      const updateAvailable = semverCmp > 0 || sameVersionNewBuild;
       return {
         updateAvailable,
         currentVersion,
         latestVersion: latest,
+        currentBuildId,
+        buildId: remoteBuildId,
         releaseNotes: data.releaseNotes || data.body || '',
         downloadUrl: data.downloadUrl || data.html_url || 'http://10.10.84.22:8097',
         publishedAt: data.publishedAt || '',

@@ -26,6 +26,8 @@ interface SyntaxCheckerViewProps {
   onGoHome: () => void;
   onUpdateStatus: (text: string, count?: number, durationMs?: number) => void;
   zoomLevel?: number;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
 }
 
 const MODE_META: Record<
@@ -147,6 +149,8 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   onGoHome,
   onUpdateStatus,
   zoomLevel = 100,
+  onZoomIn,
+  onZoomOut,
 }) => {
   const [mode, setMode] = useState<CheckerMode>('yaml');
   const [content, setContent] = useState<string>('');
@@ -294,14 +298,48 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
     return null;
   };
 
-  const loadFileObject = async (file: File) => {
+  const loadFileObject = useCallback(async (file: File) => {
     const text = await file.text();
     const detected = detectModeFromFilename(file.name);
     if (detected) setMode(detected);
     setLoadedFileName(file.name);
     setFormatError(null);
     setContent(text);
-  };
+  }, []);
+
+  // Capture-phase window drag-and-drop guard so initial launch in Electron/Monaco never shows blocked cursor
+  useEffect(() => {
+    const onWinDragEnter = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        setIsDragging(true);
+      }
+    };
+    const onWinDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        setIsDragging(true);
+      }
+    };
+    const onWinDrop = async (e: DragEvent) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        await loadFileObject(file);
+      }
+    };
+    window.addEventListener('dragenter', onWinDragEnter, true);
+    window.addEventListener('dragover', onWinDragOver, true);
+    window.addEventListener('drop', onWinDrop, true);
+    return () => {
+      window.removeEventListener('dragenter', onWinDragEnter, true);
+      window.removeEventListener('dragover', onWinDragOver, true);
+      window.removeEventListener('drop', onWinDrop, true);
+    };
+  }, [loadFileObject]);
 
   const handleBrowse = async () => {
     if (window.diffxAPI?.selectFile && window.diffxAPI?.readFile) {
@@ -328,16 +366,32 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   return (
     <div
       className="flex flex-col flex-1 h-full overflow-hidden bg-[#f5f6f8] dark:bg-[#18191c]"
-      onDragOver={(e) => {
+      onDragEnterCapture={(e) => {
+        if (e.dataTransfer?.types?.includes('Files')) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(true);
+        }
+      }}
+      onDragOverCapture={(e) => {
         e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
         setIsDragging(true);
       }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={async (e) => {
-        e.preventDefault();
-        setIsDragging(false);
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsDragging(false);
+        }
+      }}
+      onDropCapture={async (e) => {
         const file = e.dataTransfer.files?.[0];
-        if (file) await loadFileObject(file);
+        if (file) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(false);
+          await loadFileObject(file);
+        }
       }}
     >
       <style>{`
@@ -494,6 +548,14 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
         {/* Single-Screen Dark Slate Editor */}
         <div
           className="syntax-checker-editor relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 shadow-sm bg-[#263238]"
+          onWheelCapture={(e) => {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (e.deltaY < 0) onZoomIn?.();
+              else if (e.deltaY > 0) onZoomOut?.();
+            }
+          }}
           style={
             {
               '--checker-font-size': `${scaledFontSize}px`,

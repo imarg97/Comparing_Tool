@@ -3,6 +3,8 @@
  * Provides client-side, zero-telemetry Web compatibility when hosted on Vercel / Web
  */
 
+declare const __MDIFF_BUILD_ID__: string | undefined;
+
 import {
   DiffxPreloadAPI,
   FolderComparisonOptions,
@@ -514,6 +516,8 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
     },
     checkForUpdates: async (feedUrl?: string) => {
       const currentVersion = '10.5';
+      const currentBuildId =
+        typeof __MDIFF_BUILD_ID__ !== 'undefined' ? String(__MDIFF_BUILD_ID__ || '') : '';
       const targetUrl = feedUrl || './version.json';
       try {
         const controller = new AbortController();
@@ -525,17 +529,23 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
         }
         const data = await resp.json();
         const latest = String(data.version || currentVersion).replace(/^v/i, '');
+        const remoteBuildId = String(data.buildId || '');
         const pa = latest.split('.').map((n: string) => parseInt(n, 10) || 0);
         const pb = currentVersion.split('.').map((n: string) => parseInt(n, 10) || 0);
-        let newer = false;
+        let semverCmp = 0;
         for (let i = 0; i < 3; i++) {
-          if ((pa[i] || 0) > (pb[i] || 0)) { newer = true; break; }
-          if ((pa[i] || 0) < (pb[i] || 0)) break;
+          if ((pa[i] || 0) > (pb[i] || 0)) { semverCmp = 1; break; }
+          if ((pa[i] || 0) < (pb[i] || 0)) { semverCmp = -1; break; }
         }
+        const sameVersionNewBuild =
+          semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId !== currentBuildId && remoteBuildId > currentBuildId;
+        const newer = semverCmp > 0 || sameVersionNewBuild;
         return {
           updateAvailable: newer,
           currentVersion,
           latestVersion: latest,
+          currentBuildId,
+          buildId: remoteBuildId,
           releaseNotes: data.releaseNotes || '',
           downloadUrl: data.downloadUrl || 'http://10.10.84.22:8097',
           publishedAt: data.publishedAt || '',
