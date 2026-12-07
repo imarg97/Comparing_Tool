@@ -110,19 +110,19 @@ function registerYamlCheckerTheme(monaco: typeof monacoEditor) {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: '', foreground: 'eeffff', background: '263238' },
-      { token: 'type', foreground: 'f07178', fontStyle: 'bold' },
-      { token: 'key', foreground: 'f07178' },
-      { token: 'tag', foreground: 'f07178' },
+      { token: '', foreground: 'ffffff', background: '263238' },
+      { token: 'type', foreground: 'ff8a65', fontStyle: 'bold' },
+      { token: 'key', foreground: 'ff8a65' },
+      { token: 'tag', foreground: 'ff8a65' },
       { token: 'attribute.name', foreground: 'ffcb6b' },
       { token: 'attribute.value', foreground: 'c3e88d' },
-      { token: 'string', foreground: 'eeffff' },
-      { token: 'string.yaml', foreground: 'eeffff' },
-      { token: 'string.key.json', foreground: 'f07178' },
-      { token: 'string.value.json', foreground: 'eeffff' },
-      { token: 'number', foreground: 'c792ea' },
-      { token: 'keyword', foreground: 'c792ea' },
-      { token: 'comment', foreground: '607d8b', fontStyle: 'italic' },
+      { token: 'string', foreground: 'ffffff' },
+      { token: 'string.yaml', foreground: 'ffffff' },
+      { token: 'string.key.json', foreground: 'ff8a65' },
+      { token: 'string.value.json', foreground: 'ffffff' },
+      { token: 'number', foreground: 'ce93d8' },
+      { token: 'keyword', foreground: 'ce93d8' },
+      { token: 'comment', foreground: '78909c', fontStyle: 'italic' },
       { token: 'operators', foreground: '89ddff' },
       { token: 'delimiter', foreground: '89ddff' },
     ],
@@ -506,7 +506,7 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
       {/* Main Content Workspace (yamlchecker.com layout: dark slate editor + bottom status box) */}
       <div className="flex-1 min-h-0 flex flex-col p-3 sm:p-4 gap-3 overflow-hidden">
         {/* Single-Screen Dark Slate Editor */}
-        <div className="relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 shadow-sm bg-[#263238]">
+        <div className="mdiff-syntax-checker-editor relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 shadow-sm bg-[#263238]">
           {isDragging && (
             <div className="absolute inset-0 z-20 bg-indigo-500/20 border-2 border-dashed border-indigo-400 flex items-center justify-center pointer-events-none">
               <div className="px-5 py-3 rounded-xl bg-[#263238] text-white shadow-lg text-sm font-semibold border border-indigo-400">
@@ -533,9 +533,9 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
             onMount={handleEditorMount}
             options={{
               minimap: { enabled: false },
-              fontFamily: "'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace",
+              fontFamily: "'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', Menlo, Monaco, monospace",
               fontSize: 14,
-              fontWeight: '500',
+              fontWeight: '600',
               lineHeight: 22,
               tabSize: 2,
               insertSpaces: true,

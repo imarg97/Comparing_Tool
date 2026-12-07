@@ -86,13 +86,13 @@
   padding-top: 1px;
 }
 
-/* Familiar Beyond Compare crisp monospace font, normal black (light) / clean white (dark) */
-.monaco-editor,
+/* Familiar Beyond Compare crisp monospace font for DiffEditor (excluded from SyntaxCheckerView) */
 .monaco-diff-editor,
-.monaco-editor .view-line,
-.monaco-editor .view-lines,
-.monaco-editor .lines-content,
-.monaco-editor .margin,
+.monaco-diff-editor .monaco-editor,
+.monaco-diff-editor .monaco-editor .view-line,
+.monaco-diff-editor .monaco-editor .view-lines,
+.monaco-diff-editor .monaco-editor .lines-content,
+.monaco-diff-editor .monaco-editor .margin,
 .monaco-diff-editor .line-numbers {
   font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
   font-size: 13px !important;
@@ -102,16 +102,33 @@
   text-rendering: optimizeLegibility !important;
 }
 
-.monaco-editor .view-line span {
+.monaco-diff-editor .monaco-editor .view-line span {
   font-weight: 400 !important;
   font-style: normal !important;
   color: #000000;
 }
 
-.dark .monaco-editor .view-line span {
+.dark .monaco-diff-editor .monaco-editor .view-line span {
   font-weight: 400 !important;
   font-style: normal !important;
   color: #e2e8f0;
+}
+
+/* Syntax Checker: Beyond Compare Consolas font, slightly bold (600), preserving full syntax colors in Light & Dark mode */
+.mdiff-syntax-checker-editor .monaco-editor,
+.mdiff-syntax-checker-editor .monaco-editor .view-line,
+.mdiff-syntax-checker-editor .monaco-editor .view-lines,
+.mdiff-syntax-checker-editor .monaco-editor .lines-content,
+.mdiff-syntax-checker-editor .monaco-editor .margin {
+  font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+.mdiff-syntax-checker-editor .monaco-editor .view-line span {
+  font-weight: 600 !important;
 }
 
 /* Changed diff tokens pop out with bold red text matching Beyond Compare */
