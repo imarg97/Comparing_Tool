@@ -86,13 +86,13 @@
   padding-top: 1px;
 }
 
-/* Familiar Beyond Compare crisp monospace font for DiffEditor (excluded from SyntaxCheckerView) */
+/* Familiar Beyond Compare crisp monospace font, normal black (light) / clean white (dark) */
+.monaco-editor,
 .monaco-diff-editor,
-.monaco-diff-editor .monaco-editor,
-.monaco-diff-editor .monaco-editor .view-line,
-.monaco-diff-editor .monaco-editor .view-lines,
-.monaco-diff-editor .monaco-editor .lines-content,
-.monaco-diff-editor .monaco-editor .margin,
+.monaco-editor .view-line,
+.monaco-editor .view-lines,
+.monaco-editor .lines-content,
+.monaco-editor .margin,
 .monaco-diff-editor .line-numbers {
   font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
   font-size: 13px !important;
@@ -102,33 +102,35 @@
   text-rendering: optimizeLegibility !important;
 }
 
-.monaco-diff-editor .monaco-editor .view-line span {
+.monaco-editor .view-line span:not(.syntax-checker-editor *) {
   font-weight: 400 !important;
   font-style: normal !important;
   color: #000000;
 }
 
-.dark .monaco-diff-editor .monaco-editor .view-line span {
+.dark .monaco-editor .view-line span:not(.syntax-checker-editor *) {
   font-weight: 400 !important;
   font-style: normal !important;
   color: #e2e8f0;
 }
 
-/* Syntax Checker: Beyond Compare Consolas font, slightly bold (600), preserving full syntax colors in Light & Dark mode */
-.mdiff-syntax-checker-editor .monaco-editor,
-.mdiff-syntax-checker-editor .monaco-editor .view-line,
-.mdiff-syntax-checker-editor .monaco-editor .view-lines,
-.mdiff-syntax-checker-editor .monaco-editor .lines-content,
-.mdiff-syntax-checker-editor .monaco-editor .margin {
+/* Syntax Checker: preserve Monaco token colors in both light & dark modes,
+   use Beyond Compare's slightly-bold Consolas weight (500), and allow Ctrl/Cmd zoom */
+.syntax-checker-editor .monaco-editor,
+.syntax-checker-editor .monaco-editor .view-line,
+.syntax-checker-editor .monaco-editor .view-lines,
+.syntax-checker-editor .monaco-editor .lines-content,
+.syntax-checker-editor .monaco-editor .margin,
+.syntax-checker-editor .monaco-editor .line-numbers {
   font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
+  font-size: var(--checker-font-size, 14px) !important;
+  line-height: var(--checker-line-height, 22px) !important;
+  font-weight: 500 !important;
 }
 
-.mdiff-syntax-checker-editor .monaco-editor .view-line span {
-  font-weight: 600 !important;
+.syntax-checker-editor .monaco-editor .view-line span,
+.dark .syntax-checker-editor .monaco-editor .view-line span {
+  font-weight: 500 !important;
 }
 
 /* Changed diff tokens pop out with bold red text matching Beyond Compare */

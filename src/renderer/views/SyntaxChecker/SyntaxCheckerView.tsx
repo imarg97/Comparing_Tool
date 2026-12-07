@@ -27,6 +27,7 @@ import {
 interface SyntaxCheckerViewProps {
   onGoHome: () => void;
   onUpdateStatus: (text: string, count?: number, durationMs?: number) => void;
+  zoomLevel?: number;
 }
 
 const MODE_META: Record<
@@ -110,19 +111,19 @@ function registerYamlCheckerTheme(monaco: typeof monacoEditor) {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: '', foreground: 'ffffff', background: '263238' },
-      { token: 'type', foreground: 'ff8a65', fontStyle: 'bold' },
-      { token: 'key', foreground: 'ff8a65' },
-      { token: 'tag', foreground: 'ff8a65' },
+      { token: '', foreground: 'eeffff', background: '263238' },
+      { token: 'type', foreground: 'f07178', fontStyle: 'bold' },
+      { token: 'key', foreground: 'f07178' },
+      { token: 'tag', foreground: 'f07178' },
       { token: 'attribute.name', foreground: 'ffcb6b' },
       { token: 'attribute.value', foreground: 'c3e88d' },
-      { token: 'string', foreground: 'ffffff' },
-      { token: 'string.yaml', foreground: 'ffffff' },
-      { token: 'string.key.json', foreground: 'ff8a65' },
-      { token: 'string.value.json', foreground: 'ffffff' },
-      { token: 'number', foreground: 'ce93d8' },
-      { token: 'keyword', foreground: 'ce93d8' },
-      { token: 'comment', foreground: '78909c', fontStyle: 'italic' },
+      { token: 'string', foreground: 'eeffff' },
+      { token: 'string.yaml', foreground: 'eeffff' },
+      { token: 'string.key.json', foreground: 'f07178' },
+      { token: 'string.value.json', foreground: 'eeffff' },
+      { token: 'number', foreground: 'c792ea' },
+      { token: 'keyword', foreground: 'c792ea' },
+      { token: 'comment', foreground: '607d8b', fontStyle: 'italic' },
       { token: 'operators', foreground: '89ddff' },
       { token: 'delimiter', foreground: '89ddff' },
     ],
@@ -147,6 +148,7 @@ function registerYamlCheckerTheme(monaco: typeof monacoEditor) {
 export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   onGoHome,
   onUpdateStatus,
+  zoomLevel = 100,
 }) => {
   const [mode, setMode] = useState<CheckerMode>('yaml');
   const [content, setContent] = useState<string>('');
@@ -163,6 +165,20 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   const decorationsRef = useRef<monacoEditor.editor.IEditorDecorationsCollection | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const scaledFontSize = Math.max(10, Math.round((14 * zoomLevel) / 100));
+  const scaledLineHeight = Math.max(16, Math.round((22 * zoomLevel) / 100));
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setIsMaximized((m) => !m);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -506,7 +522,15 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
       {/* Main Content Workspace (yamlchecker.com layout: dark slate editor + bottom status box) */}
       <div className="flex-1 min-h-0 flex flex-col p-3 sm:p-4 gap-3 overflow-hidden">
         {/* Single-Screen Dark Slate Editor */}
-        <div className="mdiff-syntax-checker-editor relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 shadow-sm bg-[#263238]">
+        <div
+          className="syntax-checker-editor relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 shadow-sm bg-[#263238]"
+          style={
+            {
+              '--checker-font-size': `${scaledFontSize}px`,
+              '--checker-line-height': `${scaledLineHeight}px`,
+            } as React.CSSProperties
+          }
+        >
           {isDragging && (
             <div className="absolute inset-0 z-20 bg-indigo-500/20 border-2 border-dashed border-indigo-400 flex items-center justify-center pointer-events-none">
               <div className="px-5 py-3 rounded-xl bg-[#263238] text-white shadow-lg text-sm font-semibold border border-indigo-400">
@@ -534,9 +558,9 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
             options={{
               minimap: { enabled: false },
               fontFamily: "'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', Menlo, Monaco, monospace",
-              fontSize: 14,
-              fontWeight: '600',
-              lineHeight: 22,
+              fontSize: scaledFontSize,
+              fontWeight: '500',
+              lineHeight: scaledLineHeight,
               tabSize: 2,
               insertSpaces: true,
               automaticLayout: true,

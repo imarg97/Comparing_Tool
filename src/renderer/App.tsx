@@ -709,6 +709,7 @@ export const App: React.FC = () => {
           <SyntaxCheckerView
             onGoHome={() => setActiveTab('home')}
             onUpdateStatus={handleUpdateStatus}
+            zoomLevel={zoomLevel}
           />
         )}
 
