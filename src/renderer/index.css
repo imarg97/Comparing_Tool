@@ -123,8 +123,8 @@
 .syntax-checker-editor .monaco-editor .margin,
 .syntax-checker-editor .monaco-editor .line-numbers {
   font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
-  font-size: var(--checker-font-size, 14px) !important;
-  line-height: var(--checker-line-height, 22px) !important;
+  font-size: var(--checker-font-size, 14px);
+  line-height: var(--checker-line-height, 22px);
   font-weight: 500 !important;
 }
 

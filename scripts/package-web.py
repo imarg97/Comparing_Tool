@@ -23,15 +23,22 @@ if os.path.isdir(ROOT_DIST):
 
 # Write version.json manifest for in-app Check for Updates feed
 with open(os.path.join(REPO_DIR, 'package.json'), 'r', encoding='utf-8') as pf:
-    pkg_json = json.load(pf)
-    raw_ver = pkg_json.get('version', '10.5.0')
-    build_id = pkg_json.get('buildId', datetime.now().strftime('%Y%m%d%H%M%S'))
+    raw_ver = json.load(pf).get('version', '10.5.0')
     pkg_version = raw_ver[:-2] if raw_ver.endswith('.0') and raw_ver.count('.') == 2 else raw_ver
+
+build_id = datetime.now().strftime('%Y%m%d%H%M%S')
+build_info_path = os.path.join(REPO_DIR, 'src', 'shared', 'build-info.ts')
+if os.path.exists(build_info_path):
+    with open(build_info_path, 'r', encoding='utf-8') as bf:
+        import re as _re
+        m = _re.search(r"APP_BUILD_ID\s*=\s*'([^']+)'", bf.read())
+        if m:
+            build_id = m.group(1)
 
 version_manifest = {
     'version': pkg_version,
     'buildId': build_id,
-    'publishedAt': datetime.now().strftime('%Y-%m-%d'),
+    'publishedAt': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
     'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
     'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',
     'releaseNotes': (

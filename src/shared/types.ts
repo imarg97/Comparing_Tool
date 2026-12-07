@@ -237,8 +237,8 @@ export interface UpdateCheckResult {
   updateAvailable: boolean;
   currentVersion: string;
   latestVersion: string;
-  currentBuildId?: string;
   buildId?: string;
+  currentBuildId?: string;
   releaseNotes?: string;
   downloadUrl?: string;
   publishedAt?: string;

@@ -48,7 +48,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [screenshotBlob, setScreenshotBlob] = useState<Blob | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
-  const [emailSentNotice, setEmailSentNotice] = useState<string | null>(null);
+  const [mailSentNotice, setMailSentNotice] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -157,25 +157,22 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
     const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(body)}`;
 
-    setEmailSentNotice(null);
     let opened = false;
     if (window.diffxAPI?.openExternalUrl) {
-      try {
-        opened = await window.diffxAPI.openExternalUrl(mailtoUrl);
-      } catch {
-        opened = false;
-      }
+      opened = await window.diffxAPI.openExternalUrl(mailtoUrl);
     }
     if (!opened) {
-      const link = document.createElement('a');
-      link.href = mailtoUrl;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement('a');
+      a.href = mailtoUrl;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
-    setEmailSentNotice(
-      `Mail draft opened for ${recipient}${cc ? ` (CC: ${cc})` : ''}. If your mail client did not launch, click "Copy Email Text" and paste into Outlook.`,
+    setMailSentNotice(
+      screenshotBlob
+        ? `Opened mail draft to ${recipient}. Screenshot copied — press Ctrl+V inside your email and click Send.`
+        : `Opened mail draft to ${recipient}. Review and click Send in your mail client.`,
     );
   };
 
@@ -371,9 +368,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             )}
           </div>
 
-          {emailSentNotice && (
-            <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px]">
-              {emailSentNotice}
+          {mailSentNotice && (
+            <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-medium">
+              {mailSentNotice}
             </div>
           )}
 

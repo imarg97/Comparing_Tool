@@ -81,13 +81,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     )}
                   </div>
                   <div
-                    onClick={() => onNavigate('folder', { fresh: true })}
-                    className="flex items-center space-x-2 px-2 py-1 rounded cursor-pointer hover:bg-blue-50 dark:hover:bg-neutral-900 hover:text-blue-600 dark:hover:text-blue-400 text-neutral-700 dark:text-neutral-300"
-                  >
-                    <Folder className="w-3.5 h-3.5 text-cyan-500 fill-cyan-400" />
-                    <span>Folder Sync</span>
-                  </div>
-                  <div
                     onClick={() => onNavigate('text', { fresh: true })}
                     className="flex items-center space-x-2 px-2 py-1 rounded cursor-pointer hover:bg-blue-50 dark:hover:bg-neutral-900 hover:text-blue-600 dark:hover:text-blue-400 text-neutral-700 dark:text-neutral-300"
                   >
@@ -102,11 +95,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span>Config & XML Compare</span>
                   </div>
                   <div
-                    onClick={() => onNavigate('text', { fresh: true })}
-                    className="flex items-center space-x-2 px-2 py-1 rounded cursor-pointer hover:bg-blue-50 dark:hover:bg-neutral-900 hover:text-blue-600 dark:hover:text-blue-400 text-neutral-700 dark:text-neutral-300"
+                    onClick={() => onNavigate('checker', { fresh: true })}
+                    className="flex items-center space-x-2 px-2 py-1 rounded cursor-pointer hover:bg-blue-50 dark:hover:bg-neutral-900 hover:text-indigo-600 dark:hover:text-indigo-400 text-neutral-700 dark:text-neutral-300"
                   >
-                    <FileText className="w-3.5 h-3.5 text-purple-500" />
-                    <span>Table & Data Compare</span>
+                    <FileCode className="w-3.5 h-3.5 text-indigo-500" />
+                    <span>YAML & JSON Checker</span>
                   </div>
                 </div>
               )}

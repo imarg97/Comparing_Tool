@@ -132,9 +132,9 @@ export const App: React.FC = () => {
         } catch {
           dismissedVer = '';
         }
-        // On manual check (silentOnUpToDate=false) always open; on startup, respect "Don't show again" for that version+buildId
-        const dismissKey = `${res.latestVersion}:${res.buildId || ''}`;
-        if (!silentOnUpToDate || (dismissedVer !== dismissKey && dismissedVer !== res.latestVersion)) {
+        // On manual check (silentOnUpToDate=false) always open; on startup, respect "Don't show again" for that specific version+build
+        const dismissKey = res.buildId ? `${res.latestVersion}-${res.buildId}` : res.latestVersion;
+        if (!silentOnUpToDate || dismissedVer !== dismissKey) {
           setUpdateModalOpen(true);
         }
       } else if (!silentOnUpToDate) {
@@ -744,8 +744,6 @@ export const App: React.FC = () => {
             onGoHome={() => setActiveTab('home')}
             onUpdateStatus={handleUpdateStatus}
             zoomLevel={zoomLevel}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
           />
         )}
 
@@ -812,7 +810,7 @@ export const App: React.FC = () => {
         onCheckNow={() => handleCheckForUpdates(false)}
         onDismissVersion={(version) => {
           try {
-            const dismissKey = `${version}:${updateInfo?.buildId || ''}`;
+            const dismissKey = updateInfo?.buildId ? `${version}-${updateInfo.buildId}` : version;
             localStorage.setItem('mdiff_dismissed_update_version', dismissKey);
           } catch {
             // ignore

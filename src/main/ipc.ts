@@ -16,6 +16,7 @@ import {
   StructuredDiffRequest,
 } from '../shared/types.js';
 import { scanDirectory, ScanContext } from './fs-engine/scanner.js';
+import { APP_BUILD_ID } from '../shared/build-info.js';
 import { matchEntries } from '../shared/comparison-engine/matcher.js';
 import { copySafeFile, deleteSafeFile, readSafeFile, renameSafeFile, saveSafeFile } from './fs-engine/safe-fs.js';
 import { compareStructuredData } from '../shared/comparison-engine/structured.js';
@@ -263,13 +264,6 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // Check for Updates (Internal Mavenir server feed or configured manifest URL)
   ipcMain.handle('app:check-updates', async (_event, feedUrl?: unknown) => {
     const currentVersion = app.getVersion() || '10.5';
-    let currentBuildId = '';
-    try {
-      const pkgRaw = fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf-8');
-      currentBuildId = String((JSON.parse(pkgRaw) as { buildId?: string }).buildId || '');
-    } catch {
-      currentBuildId = '';
-    }
     const targetUrl =
       typeof feedUrl === 'string' && (feedUrl.startsWith('http://') || feedUrl.startsWith('https://'))
         ? feedUrl
@@ -310,17 +304,17 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
         publishedAt?: string;
       };
       const latest = (data.version || data.tag_name || currentVersion).replace(/^v/i, '');
-      const remoteBuildId = String(data.buildId || '');
       const semverCmp = compareSemver(latest, currentVersion);
-      const sameVersionNewBuild =
-        semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId !== currentBuildId && remoteBuildId > currentBuildId;
-      const updateAvailable = semverCmp > 0 || sameVersionNewBuild;
+      const remoteBuildId = data.buildId ? String(data.buildId) : undefined;
+      const sameVersionNewerBuild =
+        semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId! > APP_BUILD_ID;
+      const updateAvailable = semverCmp > 0 || sameVersionNewerBuild;
       return {
         updateAvailable,
         currentVersion,
         latestVersion: latest,
-        currentBuildId,
         buildId: remoteBuildId,
+        currentBuildId: APP_BUILD_ID,
         releaseNotes: data.releaseNotes || data.body || '',
         downloadUrl: data.downloadUrl || data.html_url || 'http://10.10.84.22:8097',
         publishedAt: data.publishedAt || '',

@@ -3,8 +3,6 @@
  * Provides client-side, zero-telemetry Web compatibility when hosted on Vercel / Web
  */
 
-declare const __MDIFF_BUILD_ID__: string | undefined;
-
 import {
   DiffxPreloadAPI,
   FolderComparisonOptions,
@@ -15,6 +13,7 @@ import {
   StructuredDiffRequest,
   ScanProgress,
 } from '@shared/types.js';
+import { APP_BUILD_ID } from '@shared/build-info.js';
 import { matchEntries, ScannedItem } from '@shared/comparison-engine/matcher.js';
 import { compareStructuredData } from '@shared/comparison-engine/structured.js';
 import { shouldIgnorePath } from '@shared/comparison-engine/wildcard.js';
@@ -508,16 +507,25 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
 
     openInSystemExplorer: async () => true,
     openExternalUrl: async (url: string) => {
-      if (typeof window !== 'undefined' && (url.startsWith('http://') || url.startsWith('https://'))) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-        return true;
+      if (typeof window !== 'undefined') {
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          return true;
+        }
+        if (url.startsWith('mailto:')) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return true;
+        }
       }
       return false;
     },
     checkForUpdates: async (feedUrl?: string) => {
       const currentVersion = '10.5';
-      const currentBuildId =
-        typeof __MDIFF_BUILD_ID__ !== 'undefined' ? String(__MDIFF_BUILD_ID__ || '') : '';
       const targetUrl = feedUrl || './version.json';
       try {
         const controller = new AbortController();
@@ -529,7 +537,6 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
         }
         const data = await resp.json();
         const latest = String(data.version || currentVersion).replace(/^v/i, '');
-        const remoteBuildId = String(data.buildId || '');
         const pa = latest.split('.').map((n: string) => parseInt(n, 10) || 0);
         const pb = currentVersion.split('.').map((n: string) => parseInt(n, 10) || 0);
         let semverCmp = 0;
@@ -537,15 +544,14 @@ export function createBrowserFallbackAPI(): DiffxPreloadAPI {
           if ((pa[i] || 0) > (pb[i] || 0)) { semverCmp = 1; break; }
           if ((pa[i] || 0) < (pb[i] || 0)) { semverCmp = -1; break; }
         }
-        const sameVersionNewBuild =
-          semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId !== currentBuildId && remoteBuildId > currentBuildId;
-        const newer = semverCmp > 0 || sameVersionNewBuild;
+        const remoteBuildId = data.buildId ? String(data.buildId) : undefined;
+        const newer = semverCmp > 0 || (semverCmp === 0 && Boolean(remoteBuildId) && remoteBuildId! > APP_BUILD_ID);
         return {
           updateAvailable: newer,
           currentVersion,
           latestVersion: latest,
-          currentBuildId,
           buildId: remoteBuildId,
+          currentBuildId: APP_BUILD_ID,
           releaseNotes: data.releaseNotes || '',
           downloadUrl: data.downloadUrl || 'http://10.10.84.22:8097',
           publishedAt: data.publishedAt || '',

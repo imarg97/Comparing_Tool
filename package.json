@@ -1,7 +1,6 @@
 {
   "name": "mdiff",
   "version": "10.5.0",
-  "buildId": "20261207222200",
   "description": "mDiff (Mavenir Diff) — Enterprise Desktop & Web Comparison Suite",
   "author": "im_arg",
   "type": "module",
@@ -9,7 +8,7 @@
   "main": "dist-electron/main/index.js",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && tsc -p tsconfig.electron.json && cp src/main/preload.cjs dist-electron/main/preload.cjs",
+    "build": "python3 scripts/stamp-build-id.py && tsc && vite build && tsc -p tsconfig.electron.json && cp src/main/preload.cjs dist-electron/main/preload.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "tsc --noEmit",
