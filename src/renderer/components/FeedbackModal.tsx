@@ -48,6 +48,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [screenshotBlob, setScreenshotBlob] = useState<Blob | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [mailSentNotice, setMailSentNotice] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,20 +123,82 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   };
 
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/\n/g, '<br/>');
+
+  const buildHtmlEmailBody = () => {
+    const platform =
+      typeof navigator !== 'undefined' ? navigator.platform || 'Desktop/Web' : 'Desktop/Web';
+    const timestamp = new Date().toLocaleString();
+    const badgeColor =
+      category === 'Bug / Error'
+        ? '#dc2626'
+        : category === 'Improvement / Feature'
+          ? '#4f46e5'
+          : '#0284c7';
+
+    return `
+      <div style="font-family:Segoe UI,Arial,sans-serif;max-width:680px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;color:#0f172a;">
+        <div style="background:#1e293b;color:#ffffff;padding:14px 20px;">
+          <div style="font-size:16px;font-weight:700;">mDiff v${escapeHtml(appVersion)} — User Feedback Report</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Submitted: ${escapeHtml(timestamp)}</div>
+        </div>
+        <div style="padding:18px 20px;background:#ffffff;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <tr>
+              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;width:140px;">Category</td>
+              <td style="padding:6px 10px;border:1px solid #e2e8f0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:${badgeColor};color:#ffffff;font-weight:700;font-size:12px;">${escapeHtml(category)}</span></td>
+            </tr>
+            <tr>
+              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;">Summary</td>
+              <td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:700;">${escapeHtml(summary.trim() || 'User Feedback')}</td>
+            </tr>
+            <tr>
+              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;">App Version</td>
+              <td style="padding:6px 10px;border:1px solid #e2e8f0;"><b>mDiff v${escapeHtml(appVersion)}</b> (${escapeHtml(platform)})</td>
+            </tr>
+          </table>
+          <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;text-transform:uppercase;">Issue / Improvement Details</div>
+          <div style="padding:12px 14px;background:#f8fafc;border-left:4px solid #4f46e5;border-radius:4px;font-size:13px;line-height:1.5;">
+            ${escapeHtml(details.trim() || '(No additional details provided)')}
+          </div>
+          ${
+            screenshotDataUrl
+              ? `<div style="margin-top:16px;"><div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">ATTACHED SCREENSHOT</div><img src="__MDIFF_CID_SCREENSHOT__" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;" /></div>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  };
+
   const buildEmailBody = () => {
     const platform =
       typeof navigator !== 'undefined' ? navigator.platform || 'Desktop/Web' : 'Desktop/Web';
+    const timestamp = new Date().toLocaleString();
     const lines = [
-      `mDiff Version: v${appVersion}`,
-      `Category: ${category}`,
-      `Environment: ${platform}`,
-      '',
-      '--- Issue / Improvement Details ---',
+      `==================================================`,
+      `  mDiff v${appVersion} — USER FEEDBACK & ISSUE REPORT`,
+      `==================================================`,
+      `• Category   : ${category}`,
+      `• Summary    : ${summary.trim() || 'User Feedback'}`,
+      `• Version    : mDiff v${appVersion}`,
+      `• Platform   : ${platform}`,
+      `• Timestamp  : ${timestamp}`,
+      ``,
+      `DETAILS:`,
+      `--------------------------------------------------`,
       details.trim() || '(No additional details provided)',
-      '',
+      `--------------------------------------------------`,
+      ``,
     ];
     if (screenshotDataUrl) {
-      lines.push('[Screenshot attached / copied to clipboard — press Ctrl+V here if not auto-attached]');
+      lines.push('[Screenshot copied to clipboard — press Ctrl+V here to paste]');
     }
     return lines.join('\n');
   };
@@ -147,33 +210,57 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       return;
     }
 
-    if (screenshotBlob) {
-      await copyScreenshotToClipboard();
-    }
-
+    setIsSending(true);
+    setMailSentNotice(null);
     const subject = `[mDiff v${appVersion}] ${category}: ${summary.trim() || 'User Feedback'}`;
-    const body = buildEmailBody();
     const cc = additionalCc.trim();
-    const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
-    const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(body)}`;
 
-    let opened = false;
-    if (window.diffxAPI?.openExternalUrl) {
-      opened = await window.diffxAPI.openExternalUrl(mailtoUrl);
+    try {
+      // On Windows Desktop with Outlook installed, send rich HTML + embedded screenshot directly!
+      if (window.diffxAPI?.sendFeedbackEmail) {
+        const res = await window.diffxAPI.sendFeedbackEmail({
+          to: recipient,
+          cc: cc || undefined,
+          subject,
+          htmlBody: buildHtmlEmailBody(),
+          screenshotBase64: screenshotDataUrl || undefined,
+        });
+        if (res.sent) {
+          setMailSentNotice(
+            `Sent formatted email directly via Outlook to ${recipient}${cc ? ` (CC: ${cc})` : ''}!`,
+          );
+          return;
+        }
+      }
+
+      // Fallback for Web / macOS / systems without Outlook COM: copy screenshot + open mailto:
+      if (screenshotBlob) {
+        await copyScreenshotToClipboard();
+      }
+      const body = buildEmailBody();
+      const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
+      const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(body)}`;
+
+      let opened = false;
+      if (window.diffxAPI?.openExternalUrl) {
+        opened = await window.diffxAPI.openExternalUrl(mailtoUrl);
+      }
+      if (!opened) {
+        const a = document.createElement('a');
+        a.href = mailtoUrl;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      setMailSentNotice(
+        screenshotBlob
+          ? `Opened mail draft to ${recipient}. Screenshot copied — press Ctrl+V inside your email and click Send.`
+          : `Opened mail draft to ${recipient}. Review and click Send in your mail client.`,
+      );
+    } finally {
+      setIsSending(false);
     }
-    if (!opened) {
-      const a = document.createElement('a');
-      a.href = mailtoUrl;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-    setMailSentNotice(
-      screenshotBlob
-        ? `Opened mail draft to ${recipient}. Screenshot copied — press Ctrl+V inside your email and click Send.`
-        : `Opened mail draft to ${recipient}. Review and click Send in your mail client.`,
-    );
   };
 
   const handleCopyFullReport = async () => {
@@ -406,10 +493,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <button
               type="button"
               onClick={handleSendViaEmail}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+              disabled={isSending}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-sm transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
-              Send via Email
+              {isSending ? 'Sending...' : 'Send via Email'}
             </button>
           </div>
         </div>

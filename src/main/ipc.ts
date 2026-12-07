@@ -261,6 +261,99 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     return true;
   });
 
+  // Direct rich HTML email send via Windows Outlook COM (falls back gracefully if unavailable)
+  ipcMain.handle(
+    'system:send-feedback-email',
+    async (
+      _event,
+      payload: {
+        to?: string;
+        cc?: string;
+        subject?: string;
+        htmlBody?: string;
+        screenshotBase64?: string;
+      },
+    ) => {
+      if (process.platform !== 'win32') {
+        return { sent: false, method: 'fallback' as const };
+      }
+      const { spawn } = await import('child_process');
+      const tmpDir = app.getPath('temp');
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const htmlPath = path.join(tmpDir, `mdiff_feedback_${id}.html`);
+      const imgPath = path.join(tmpDir, `mdiff_feedback_${id}.png`);
+      let hasImage = false;
+
+      try {
+        let html = String(payload?.htmlBody || '');
+        if (payload?.screenshotBase64 && payload.screenshotBase64.includes('base64,')) {
+          const b64 = payload.screenshotBase64.split('base64,')[1];
+          fs.writeFileSync(imgPath, Buffer.from(b64, 'base64'));
+          hasImage = true;
+          html = html.replace('__MDIFF_CID_SCREENSHOT__', 'cid:mdiff_screenshot.png');
+        }
+        fs.writeFileSync(htmlPath, html, 'utf-8');
+
+        const psScript = `
+$ErrorActionPreference = 'Stop'
+$outlook = New-Object -ComObject Outlook.Application
+$mail = $outlook.CreateItem(0)
+$mail.To = $env:MDIFF_FB_TO
+if ($env:MDIFF_FB_CC) { $mail.CC = $env:MDIFF_FB_CC }
+$mail.Subject = $env:MDIFF_FB_SUBJ
+$html = Get-Content -Path $env:MDIFF_FB_HTML -Raw -Encoding UTF8
+if ($env:MDIFF_FB_IMG -and (Test-Path $env:MDIFF_FB_IMG)) {
+  $att = $mail.Attachments.Add($env:MDIFF_FB_IMG)
+  $att.PropertyAccessor.SetProperty("http://schemas.microsoft.com/mapi/proptag/0x3712001F", "mdiff_screenshot.png")
+}
+$mail.HTMLBody = $html
+$mail.Send()
+`;
+
+        const result = await new Promise<{ sent: boolean; error?: string }>((resolve) => {
+          const child = spawn(
+            'powershell.exe',
+            ['-NoProfile', '-NonInteractive', '-Command', psScript],
+            {
+              shell: false,
+              env: {
+                ...process.env,
+                MDIFF_FB_TO: String(payload?.to || ''),
+                MDIFF_FB_CC: String(payload?.cc || ''),
+                MDIFF_FB_SUBJ: String(payload?.subject || ''),
+                MDIFF_FB_HTML: htmlPath,
+                MDIFF_FB_IMG: hasImage ? imgPath : '',
+              },
+            },
+          );
+          let errOut = '';
+          child.stderr.on('data', (d) => {
+            errOut += d.toString();
+          });
+          child.on('error', (err) => resolve({ sent: false, error: err.message }));
+          child.on('close', (code) => {
+            if (code === 0) resolve({ sent: true });
+            else resolve({ sent: false, error: errOut.trim() || `Exit ${code}` });
+          });
+        });
+
+        if (result.sent) {
+          return { sent: true, method: 'outlook' as const };
+        }
+        return { sent: false, method: 'fallback' as const, error: result.error };
+      } catch (err) {
+        return {
+          sent: false,
+          method: 'fallback' as const,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      } finally {
+        try { fs.unlinkSync(htmlPath); } catch { /* ignore */ }
+        try { if (hasImage) fs.unlinkSync(imgPath); } catch { /* ignore */ }
+      }
+    },
+  );
+
   // Check for Updates (Internal Mavenir server feed or configured manifest URL)
   ipcMain.handle('app:check-updates', async (_event, feedUrl?: unknown) => {
     const currentVersion = app.getVersion() || '10.5';

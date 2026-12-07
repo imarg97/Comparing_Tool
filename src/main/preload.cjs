@@ -107,6 +107,9 @@ const api = {
   openExternalUrl: (url) =>
     ipcRenderer.invoke('system:open-external', url),
 
+  sendFeedbackEmail: (payload) =>
+    ipcRenderer.invoke('system:send-feedback-email', payload),
+
   checkForUpdates: (feedUrl) =>
     ipcRenderer.invoke('app:check-updates', feedUrl),
 

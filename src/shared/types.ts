@@ -217,6 +217,13 @@ export interface DiffxPreloadAPI {
   // System & Updates
   openInSystemExplorer: (targetPath: string) => Promise<boolean>;
   openExternalUrl?: (url: string) => Promise<boolean>;
+  sendFeedbackEmail?: (payload: {
+    to: string;
+    cc?: string;
+    subject: string;
+    htmlBody: string;
+    screenshotBase64?: string;
+  }) => Promise<{ sent: boolean; method: 'outlook' | 'fallback'; error?: string }>;
   checkForUpdates?: (feedUrl?: string) => Promise<UpdateCheckResult>;
   downloadAndInstallUpdate?: (downloadUrl: string) => Promise<{ success: boolean; filePath?: string; error?: string }>;
   launchDownloadedInstaller?: (filePath: string) => Promise<{ success: boolean; error?: string }>;

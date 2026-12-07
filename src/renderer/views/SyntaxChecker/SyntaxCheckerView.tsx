@@ -294,14 +294,67 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
     return null;
   };
 
-  const loadFileObject = async (file: File) => {
-    const text = await file.text();
+  const loadFileObject = useCallback(async (file: File) => {
+    let text = '';
+    const electronPath = window.diffxAPI?.getPathForFile?.(file);
+    if (electronPath && window.diffxAPI?.readFile) {
+      const res = await window.diffxAPI.readFile(electronPath);
+      if (typeof res.content === 'string') {
+        text = res.content;
+      }
+    }
+    if (!text) {
+      text = await file.text();
+    }
     const detected = detectModeFromFilename(file.name);
     if (detected) setMode(detected);
     setLoadedFileName(file.name);
     setFormatError(null);
     setContent(text);
-  };
+  }, []);
+
+  // Native window-level capture drag-and-drop so first launch never shows forbidden cursor over Monaco
+  useEffect(() => {
+    const onWinDragEnter = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = 'copy';
+        setIsDragging(true);
+      }
+    };
+    const onWinDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = 'copy';
+        setIsDragging(true);
+      }
+    };
+    const onWinDragLeave = (e: DragEvent) => {
+      if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+        setIsDragging(false);
+      }
+    };
+    const onWinDrop = async (e: DragEvent) => {
+      if (e.dataTransfer?.files?.length) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        await loadFileObject(e.dataTransfer.files[0]);
+      }
+    };
+    window.addEventListener('dragenter', onWinDragEnter, { capture: true });
+    window.addEventListener('dragover', onWinDragOver, { capture: true });
+    window.addEventListener('dragleave', onWinDragLeave, { capture: true });
+    window.addEventListener('drop', onWinDrop, { capture: true });
+    return () => {
+      window.removeEventListener('dragenter', onWinDragEnter, { capture: true });
+      window.removeEventListener('dragover', onWinDragOver, { capture: true });
+      window.removeEventListener('dragleave', onWinDragLeave, { capture: true });
+      window.removeEventListener('drop', onWinDrop, { capture: true });
+    };
+  }, [loadFileObject]);
 
   const handleBrowse = async () => {
     if (window.diffxAPI?.selectFile && window.diffxAPI?.readFile) {
