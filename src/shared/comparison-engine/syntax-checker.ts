@@ -9,6 +9,7 @@ export interface SyntaxIssue {
   message: string;
   severity: 'error' | 'warning';
   code?: string;
+  snippet?: string;
 }
 
 export interface SyntaxStats {
@@ -46,6 +47,27 @@ export function offsetToLineColumn(text: string, offset: number): { line: number
     }
   }
   return { line, column: safeOffset - lastNewline };
+}
+
+/** Build a yamlchecker.com-style code snippet with line numbers and a `---^` caret pointer. */
+export function buildCodeSnippet(text: string, line: number, column: number): string {
+  const lines = text.split(/\r\n|\r|\n/);
+  const targetIdx = Math.max(0, Math.min(line - 1, lines.length - 1));
+  const startIdx = Math.max(0, targetIdx - 3);
+  const endIdx = Math.min(lines.length - 1, targetIdx + 2);
+  const gutterWidth = String(endIdx + 1).length;
+
+  const out: string[] = [];
+  for (let idx = startIdx; idx <= endIdx; idx++) {
+    const numStr = String(idx + 1).padStart(gutterWidth, ' ');
+    out.push(`${numStr} | ${lines[idx]}`);
+    if (idx === targetIdx) {
+      const colOffset = Math.max(0, column - 1);
+      const dashes = '-'.repeat(gutterWidth + 3 + colOffset);
+      out.push(`${dashes}^`);
+    }
+  }
+  return out.join('\n');
 }
 
 function computeStats(text: string, extra?: Partial<SyntaxStats>): SyntaxStats {
@@ -93,16 +115,40 @@ export function validateYamlSyntax(text: string): SyntaxValidationResult {
 
   let topLevelKeys: number | undefined;
 
+  const rawLines = text.split(/\r\n|\r|\n/);
+
   for (const doc of docs) {
     for (const err of doc.errors) {
       const pos = err.linePos?.[0];
-      errors.push({
-        line: pos?.line ?? 1,
-        column: pos?.col ?? 1,
-        message: err.message.split('\n')[0].trim(),
-        severity: 'error',
-        code: err.code,
-      });
+      let errLine = pos?.line ?? 1;
+      let errCol = pos?.col ?? 1;
+
+      // yaml v2 often anchors BAD_INDENT on a preceding `#` comment or blank line;
+      // advance to the actual non-comment code line for accurate highlighting.
+      if (err.code === 'BAD_INDENT') {
+        let probe = errLine - 1;
+        while (probe < rawLines.length) {
+          const t = rawLines[probe].trim();
+          if (t && !t.startsWith('#')) {
+            errLine = probe + 1;
+            const firstChar = rawLines[probe].search(/\S/);
+            errCol = firstChar >= 0 ? firstChar + 1 : 1;
+            break;
+          }
+          probe++;
+        }
+      }
+
+      if (!errors.some((e) => e.line === errLine)) {
+        errors.push({
+          line: errLine,
+          column: errCol,
+          message: `${err.message.split('\n')[0].trim()} (${errLine}:${errCol})`,
+          severity: 'error',
+          code: err.code,
+          snippet: buildCodeSnippet(text, errLine, errCol),
+        });
+      }
     }
     for (const warn of doc.warnings) {
       const pos = warn.linePos?.[0];
@@ -120,7 +166,6 @@ export function validateYamlSyntax(text: string): SyntaxValidationResult {
   }
 
   // Flag leading tab indentation if not already reported as an error on that line
-  const rawLines = text.split(/\r\n|\r|\n/);
   const errorLines = new Set(errors.map((e) => e.line));
   rawLines.forEach((rawLine, idx) => {
     const lineNum = idx + 1;
@@ -131,6 +176,7 @@ export function validateYamlSyntax(text: string): SyntaxValidationResult {
         message: 'Tab characters cannot be used for indentation in YAML; use spaces instead.',
         severity: 'error',
         code: 'TAB_INDENT',
+        snippet: buildCodeSnippet(text, lineNum, 1),
       });
     }
   });
@@ -279,6 +325,7 @@ export function validateJsonSyntax(text: string): SyntaxValidationResult {
           message: msg,
           severity: 'error',
           code: 'JSON_SYNTAX_ERROR',
+          snippet: buildCodeSnippet(text, line, column),
         },
       ],
       warnings: [],
@@ -523,11 +570,16 @@ export function validateXmlSyntax(text: string): SyntaxValidationResult {
     });
   }
 
+  const enrichedErrors = errors.map((err) => ({
+    ...err,
+    snippet: err.snippet ?? buildCodeSnippet(text, err.line, err.column),
+  }));
+
   return {
-    valid: errors.length === 0,
+    valid: enrichedErrors.length === 0,
     isEmpty: false,
     mode: 'xml',
-    errors,
+    errors: enrichedErrors,
     warnings,
     stats: computeStats(text, { documentCount: rootCount }),
   };
