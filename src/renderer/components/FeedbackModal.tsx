@@ -17,6 +17,7 @@ interface FeedbackModalProps {
 }
 
 const DEV_EMAIL_STORAGE_KEY = 'mdiff_dev_email';
+const DEFAULT_DEV_EMAIL = 'anurag.nair@mavenir.com';
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   isOpen,
@@ -25,9 +26,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 }) => {
   const [devEmail, setDevEmail] = useState<string>(() => {
     try {
-      return localStorage.getItem(DEV_EMAIL_STORAGE_KEY) || '';
+      return localStorage.getItem(DEV_EMAIL_STORAGE_KEY) || DEFAULT_DEV_EMAIL;
     } catch {
-      return '';
+      return DEFAULT_DEV_EMAIL;
     }
   });
   const [category, setCategory] = useState<'Bug / Error' | 'Improvement / Feature' | 'Question'>(
@@ -182,7 +183,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               type="email"
               value={devEmail}
               onChange={(e) => handleSaveEmail(e.target.value)}
-              placeholder="developer@company.com"
+              placeholder="anurag.nair@mavenir.com"
               className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {emailError && (
