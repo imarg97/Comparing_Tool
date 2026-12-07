@@ -17,6 +17,7 @@ interface FeedbackModalProps {
 }
 
 const DEV_EMAIL_STORAGE_KEY = 'mdiff_dev_email';
+const DEV_CC_STORAGE_KEY = 'mdiff_dev_cc_email';
 const DEFAULT_DEV_EMAIL = 'anurag.nair@mavenir.com';
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
@@ -29,6 +30,13 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       return localStorage.getItem(DEV_EMAIL_STORAGE_KEY) || DEFAULT_DEV_EMAIL;
     } catch {
       return DEFAULT_DEV_EMAIL;
+    }
+  });
+  const [additionalCc, setAdditionalCc] = useState<string>(() => {
+    try {
+      return localStorage.getItem(DEV_CC_STORAGE_KEY) || '';
+    } catch {
+      return '';
     }
   });
   const [category, setCategory] = useState<'Bug / Error' | 'Improvement / Feature' | 'Question'>(
@@ -86,6 +94,15 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   };
 
+  const handleSaveCc = (val: string) => {
+    setAdditionalCc(val);
+    try {
+      localStorage.setItem(DEV_CC_STORAGE_KEY, val);
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
   const copyScreenshotToClipboard = async (): Promise<boolean> => {
     if (!screenshotBlob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
       return false;
@@ -123,9 +140,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   const handleSendViaEmail = async () => {
-    const recipient = devEmail.trim();
-    if (!recipient || !recipient.includes('@')) {
-      setEmailError('Please enter the developer email address (saved for future reports).');
+    const recipient = devEmail.trim() || DEFAULT_DEV_EMAIL;
+    if (!recipient.includes('@')) {
+      setEmailError('Please enter a valid primary developer email address.');
       return;
     }
 
@@ -135,13 +152,16 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const subject = `[mDiff v${appVersion}] ${category}: ${summary.trim() || 'User Feedback'}`;
     const body = buildEmailBody();
-    const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const cc = additionalCc.trim();
+    const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
+    const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(body)}`;
     window.open(mailtoUrl, '_self');
   };
 
   const handleCopyFullReport = async () => {
     const subject = `[mDiff v${appVersion}] ${category}: ${summary.trim() || 'User Feedback'}`;
-    await navigator.clipboard.writeText(`To: ${devEmail}\nSubject: ${subject}\n\n${buildEmailBody()}`);
+    const ccLine = additionalCc.trim() ? `Cc: ${additionalCc.trim()}\n` : '';
+    await navigator.clipboard.writeText(`To: ${devEmail.trim() || DEFAULT_DEV_EMAIL}\n${ccLine}Subject: ${subject}\n\n${buildEmailBody()}`);
     setCopiedText(true);
     setTimeout(() => setCopiedText(false), 2000);
   };
@@ -174,21 +194,46 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
         {/* Body */}
         <div className="p-5 space-y-4 overflow-y-auto text-xs">
-          {/* Developer Email */}
-          <div>
-            <label className="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-              Developer Email Address
-            </label>
-            <input
-              type="email"
-              value={devEmail}
-              onChange={(e) => handleSaveEmail(e.target.value)}
-              placeholder="anurag.nair@mavenir.com"
-              className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            {emailError && (
-              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{emailError}</p>
-            )}
+          {/* Developer Email & Additional Recipients */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-medium text-neutral-700 dark:text-neutral-300">
+                  To (Main Developer)
+                </label>
+                {devEmail.trim() !== DEFAULT_DEV_EMAIL && (
+                  <button
+                    type="button"
+                    onClick={() => handleSaveEmail(DEFAULT_DEV_EMAIL)}
+                    className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    Reset default
+                  </button>
+                )}
+              </div>
+              <input
+                type="email"
+                value={devEmail}
+                onChange={(e) => handleSaveEmail(e.target.value)}
+                placeholder={DEFAULT_DEV_EMAIL}
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              {emailError && (
+                <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{emailError}</p>
+              )}
+            </div>
+            <div>
+              <label className="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                Additional Recipients (Optional CC)
+              </label>
+              <input
+                type="text"
+                value={additionalCc}
+                onChange={(e) => handleSaveCc(e.target.value)}
+                placeholder="xxxxxx.xxxxxx@mavenir.com"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
           </div>
 
           {/* Category & Title */}
