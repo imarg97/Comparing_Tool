@@ -11,7 +11,7 @@
 ## 1. Key Enhancements in v10.5
 
 ### A. Single-Screen YAML, JSON & XML Syntax Checker (`yamlchecker.com` Parity)
-- **New Home Dashboard Tile**: Added **YAML & JSON Checker** directly on the Home Launcher Grid alongside Folder Compare, Text Compare, Config & XML, Folder Sync, and Table & Data.
+- **Streamlined Home Dashboard Tile**: Added **YAML & JSON Checker** directly on the Home Launcher Grid alongside **Folder Compare**, **Text Compare**, and **Config & XML** (removing redundant Folder Sync and Table & Data shortcut tiles so every tile maps 1-to-1 to a distinct engine).
 - **Single-Screen Editor**: Designed specifically for quick copy-paste and file-drop validation without requiring a side-by-side comparison pair.
 - **Mode Switcher**: Switch cleanly between **YAML Checker** (`-Y-`), **JSON Checker** (`{ }`), and **XML Checker** (`< >`).
 - **Live Indentation & Syntax Diagnostics**:
