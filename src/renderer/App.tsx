@@ -225,6 +225,20 @@ export const App: React.FC = () => {
         ];
       });
       setActiveTabId('structured-main');
+    } else if (tab === 'checker') {
+      setSessionTabs((prev) => {
+        if (prev.some((t) => t.type === 'checker')) return prev;
+        return [
+          ...prev,
+          {
+            id: 'checker-main',
+            type: 'checker',
+            title: 'YAML & JSON Checker',
+            closable: true,
+          },
+        ];
+      });
+      setActiveTabId('checker-main');
     } else if (tab === 'home') {
       setActiveTabId('session-home');
     }
@@ -328,6 +342,25 @@ export const App: React.FC = () => {
       // ignore
     }
   };
+
+  // Automatically record Recent Comparisons whenever both sides are populated (avoids stale closure on simultaneous drop/paste)
+  useEffect(() => {
+    if (folderLeftPath && folderRightPath) {
+      addRecent('folder', folderLeftPath, folderRightPath);
+    }
+  }, [folderLeftPath, folderRightPath]);
+
+  useEffect(() => {
+    if (textLeftPath && textRightPath) {
+      addRecent('text', textLeftPath, textRightPath);
+    }
+  }, [textLeftPath, textRightPath]);
+
+  useEffect(() => {
+    if (structuredLeftPath && structuredRightPath) {
+      addRecent('structured', structuredLeftPath, structuredRightPath);
+    }
+  }, [structuredLeftPath, structuredRightPath]);
 
   // Synchronize folder-main tab title when folders are selected
   useEffect(() => {
@@ -564,7 +597,7 @@ export const App: React.FC = () => {
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
     const unsubscribeMenu = window.diffxAPI?.onMenuCommand?.((channel) => {
       switch (channel) {
         case 'menu:new-comparison':
@@ -595,7 +628,7 @@ export const App: React.FC = () => {
     });
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
       unsubscribeMenu?.();
     };
   }, [isWeb]);

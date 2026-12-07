@@ -18,8 +18,7 @@
   - Validates Helm `values.yaml`, multi-document Kubernetes manifests (`---`), JSON payloads, and XML files in real time.
   - Detects indentation mismatches, leading tabs in YAML, missing colons/brackets, unclosed quotes, and mismatched/unclosed XML tags with exact **Line & Column** coordinates.
   - **Click-to-Jump**: Clicking any error in the diagnostic drawer scrolls and focuses the editor directly on the offending line.
-  - **Beyond Compare Typography & Light/Dark Parity**: Uses crisp `Consolas` medium-bold (`500`) rendering with full syntax token contrast in both Light and Dark modes, `Ctrl/Cmd +` / `Ctrl/Cmd -` / `Ctrl/Cmd + 0` zoom scaling, and `Ctrl/Cmd + M` (or toolbar button) to Maximize/Restore the editor.
-  - **Format / Indentation**, **Load Sample**, **Open File / Drag & Drop**, **Copy**, and **Clear** actions built in.
+  - **Beyond Compare Typography & Light/Dark Parity**: Uses crisp `Consolas` medium-bold (`500`) rendering with full syntax token contrast in both Light and Dark modes, `Ctrl/Cmd +` / `Ctrl/Cmd -` / `Ctrl/Cmd + 0` zoom scaling, and a compact single-row toolbar with **Open File / Drag & Drop**, **Format / Indentation**, **Copy**, and **Clear**, opening as its own closeable session tab.
 
 ### B. Help → Report Issue / Feedback to Developer
 - **Direct Email Reporting**: Added **Help → Report Issue / Feedback to Developer...** so users can send bug reports or improvement requests directly to the developer's email instead of cluttering Teams chat.

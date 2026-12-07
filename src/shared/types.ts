@@ -171,7 +171,7 @@ export interface RecentComparison {
 
 export interface SessionTab {
   id: string;
-  type: 'folder' | 'text' | 'structured' | 'home' | 'settings';
+  type: 'folder' | 'text' | 'structured' | 'checker' | 'home' | 'settings';
   title: string;
   leftPath?: string;
   rightPath?: string;

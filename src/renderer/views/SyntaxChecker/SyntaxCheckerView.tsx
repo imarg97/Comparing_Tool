@@ -14,8 +14,6 @@ import {
   FolderOpen,
   FileCode2,
   Home,
-  Maximize2,
-  Minimize2,
 } from 'lucide-react';
 import {
   CheckerMode,
@@ -157,7 +155,6 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   const [formatError, setFormatError] = useState<string | null>(null);
   const [loadedFileName, setLoadedFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isMaximized, setIsMaximized] = useState(false);
   const [resultMinimized, setResultMinimized] = useState(false);
 
   const editorRef = useRef<monacoEditor.editor.IStandaloneCodeEditor | null>(null);
@@ -170,15 +167,11 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   const scaledLineHeight = Math.max(16, Math.round((22 * zoomLevel) / 100));
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        setIsMaximized((m) => !m);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    editorRef.current?.updateOptions({
+      fontSize: scaledFontSize,
+      lineHeight: scaledLineHeight,
+    });
+  }, [scaledFontSize, scaledLineHeight]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -366,41 +359,36 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
         }}
       />
 
-      {/* Top Checker Header Bar (yamlchecker.com inspired) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-[#252526] border-b border-neutral-200 dark:border-neutral-800 shrink-0">
-        <div className="flex items-center gap-3">
+      {/* Compact Single-Row Checker Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-[#252526] border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+        <div className="flex items-center gap-2">
           <button
             onClick={onGoHome}
             title="Back to Home Dashboard"
-            className="p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
+            className="p-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
           >
-            <Home className="w-4 h-4" />
+            <Home className="w-3.5 h-3.5" />
           </button>
 
           {/* Mode Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen((o) => !o)}
-              className="flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left"
+              className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left"
             >
               <span
-                className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs tracking-tight shadow-sm ${meta.badgeBg}`}
+                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] tracking-tight shadow-xs ${meta.badgeBg}`}
               >
                 {meta.badge}
               </span>
-              <div>
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                  {meta.label}
-                  <ChevronDown className="w-4 h-4 text-neutral-400" />
-                </div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {meta.subtitle}
-                </div>
-              </div>
+              <span className="flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                {meta.label}
+                <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+              </span>
             </button>
 
             {dropdownOpen && (
-              <div className="absolute left-0 top-full mt-1.5 w-80 bg-white dark:bg-[#252526] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl py-1.5 z-50">
+              <div className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-[#252526] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50">
                 {(['yaml', 'json', 'xml'] as CheckerMode[]).map((m) => {
                   const item = MODE_META[m];
                   const active = m === mode;
@@ -412,14 +400,14 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
                         setFormatError(null);
                         setDropdownOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors ${
                         active
                           ? 'bg-indigo-50 dark:bg-indigo-950/40'
                           : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
                       }`}
                     >
                       <span
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 ${item.badgeBg}`}
+                        className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${item.badgeBg}`}
                       >
                         {item.badge}
                       </span>
@@ -427,7 +415,7 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
                         <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
                           {item.label}
                         </div>
-                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                           {item.subtitle}
                         </div>
                       </div>
@@ -439,16 +427,16 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
           </div>
 
           {loadedFileName && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-              <FileCode2 className="w-3.5 h-3.5 text-indigo-500" />
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-[11px] text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+              <FileCode2 className="w-3 h-3 text-indigo-500" />
               {loadedFileName}
             </span>
           )}
         </div>
 
-        {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden xl:flex items-center gap-3 mr-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+        {/* Compact Action Toolbar */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="hidden xl:flex items-center gap-2.5 mr-1 text-[11px] text-neutral-500 dark:text-neutral-400">
             <span>Lines: {validation.stats.lines}</span>
             <span>Chars: {validation.stats.characters}</span>
             {validation.stats.documentCount !== undefined && validation.stats.documentCount > 0 && (
@@ -458,35 +446,25 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
 
           <button
             onClick={handleBrowse}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors"
           >
-            <FolderOpen className="w-3.5 h-3.5" />
+            <FolderOpen className="w-3 h-3" />
             Open File
-          </button>
-          <button
-            onClick={() => {
-              setFormatError(null);
-              setLoadedFileName(null);
-              setContent(meta.sample);
-            }}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors"
-          >
-            Load Sample
           </button>
           <button
             onClick={handleFormat}
             disabled={!content.trim()}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3 h-3" />
             Format / Indentation
           </button>
           <button
             onClick={handleCopy}
             disabled={!content}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-40 text-neutral-700 dark:text-neutral-200 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-40 text-neutral-700 dark:text-neutral-200 transition-colors"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
           <button
@@ -496,18 +474,10 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
               setFormatError(null);
             }}
             disabled={!content}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 disabled:opacity-40 text-neutral-700 dark:text-neutral-200 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 disabled:opacity-40 text-neutral-700 dark:text-neutral-200 transition-colors"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3 h-3" />
             Clear
-          </button>
-          <button
-            onClick={() => setIsMaximized((m) => !m)}
-            title={isMaximized ? 'Restore Editor & Result Panel' : 'Maximize Editor'}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors"
-          >
-            {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{isMaximized ? 'Restore' : 'Maximize'}</span>
           </button>
         </div>
       </div>
@@ -586,8 +556,7 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
         </div>
 
         {/* Bottom yamlchecker.com-Style Result Box */}
-        {!isMaximized && (
-          <div className="shrink-0">
+        <div className="shrink-0">
             {validation.isEmpty ? (
               <div className="px-4 py-3 rounded-md bg-white dark:bg-[#252526] border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-500 dark:text-neutral-400 flex items-center justify-between">
                 <span>
@@ -662,7 +631,6 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
               </div>
             )}
           </div>
-        )}
       </div>
     </div>
   );

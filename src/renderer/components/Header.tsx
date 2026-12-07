@@ -619,6 +619,8 @@ export const Header: React.FC<HeaderProps> = ({
                     <FolderGit2 className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
                   ) : tab.type === 'structured' ? (
                     <Boxes className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                  ) : tab.type === 'checker' ? (
+                    <FileCode2 className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0" />
                   ) : (
                     <FileCode2 className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                   )}
