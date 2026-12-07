@@ -5,9 +5,11 @@ import { ConfirmModal, ConfirmModalConfig } from './components/ConfirmModal.js';
 import { ShortcutsModal } from './components/ShortcutsModal.js';
 import { WebFolderNoticeModal } from './components/WebFolderNoticeModal.js';
 import { UpdateModal } from './components/UpdateModal.js';
+import { FeedbackModal } from './components/FeedbackModal.js';
 import { FolderCompareView } from './views/FolderCompare/FolderCompareView.js';
 import { TextCompareView } from './views/TextCompare/TextCompareView.js';
 import { StructuredCompareView } from './views/StructuredCompare/StructuredCompareView.js';
+import { SyntaxCheckerView } from './views/SyntaxChecker/SyntaxCheckerView.js';
 import { HomeView } from './views/Home/HomeView.js';
 import { SettingsView } from './views/Settings/SettingsView.js';
 import { AppSettings, RecentComparison, SessionTab, UpdateCheckResult } from '@shared/types.js';
@@ -97,6 +99,7 @@ export const App: React.FC = () => {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [webFolderModalOpen, setWebFolderModalOpen] = useState(false);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [updateFeedUrl, setUpdateFeedUrl] = useState<string>(() => {
@@ -621,6 +624,7 @@ export const App: React.FC = () => {
           setUpdateModalOpen(true);
           handleCheckForUpdates(false);
         }}
+        onOpenFeedback={() => setFeedbackModalOpen(true)}
       />
 
       {/* Main Workspace Body */}
@@ -701,6 +705,13 @@ export const App: React.FC = () => {
           />
         )}
 
+        {activeTab === 'checker' && (
+          <SyntaxCheckerView
+            onGoHome={() => setActiveTab('home')}
+            onUpdateStatus={handleUpdateStatus}
+          />
+        )}
+
         {activeTab === 'settings' && (
           <SettingsView
             settings={settings}
@@ -770,6 +781,13 @@ export const App: React.FC = () => {
           }
           setUpdateModalOpen(false);
         }}
+      />
+
+      {/* Developer Issue / Feedback Modal */}
+      <FeedbackModal
+        isOpen={feedbackModalOpen}
+        onClose={() => setFeedbackModalOpen(false)}
+        appVersion="10.5"
       />
     </div>
   );

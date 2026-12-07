@@ -23,7 +23,7 @@ if os.path.isdir(ROOT_DIST):
 
 # Write version.json manifest for in-app Check for Updates feed
 with open(os.path.join(REPO_DIR, 'package.json'), 'r', encoding='utf-8') as pf:
-    raw_ver = json.load(pf).get('version', '10.1.0')
+    raw_ver = json.load(pf).get('version', '10.5.0')
     pkg_version = raw_ver[:-2] if raw_ver.endswith('.0') and raw_ver.count('.') == 2 else raw_ver
 
 version_manifest = {
@@ -32,12 +32,11 @@ version_manifest = {
     'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
     'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',
     'releaseNotes': (
-        f'mDiff v{pkg_version} Beyond Compare Parity Release:\n'
-        '- Auto-Structure / Pretty Print now off by default (on-demand toggle)\n'
-        '- Clean Beyond Compare gutter (top-of-chunk arrows, bracket bar, no line numbers)\n'
-        '- Proportional left/right/full-width Overview Map with 2px precision\n'
-        '- Indentation noise suppression & capture-phase drag-and-drop\n'
-        '- Direct text paste (Ctrl+V) & inline editing on empty panes'
+        f'mDiff v{pkg_version} Syntax Checker & Feedback Release:\n'
+        '- New Single-Screen YAML, JSON & XML Syntax Checker (indentation, brackets, line/col jump, pretty format)\n'
+        '- Help -> Report Issue / Feedback to Developer (Ctrl+V screenshot paste + direct email draft)\n'
+        '- Startup update notification with "Don\'t show again" & Help menu green dot indicator\n'
+        '- Beyond Compare gutter, overview map, and high-speed virtualized diffing preserved'
     ),
 }
 os.makedirs(DEPLOY_DIST, exist_ok=True)

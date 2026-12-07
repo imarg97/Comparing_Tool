@@ -21,6 +21,7 @@ import {
   Plus,
   ZoomIn,
   ZoomOut,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { SessionTab } from '@shared/types.js';
 
@@ -59,7 +60,7 @@ export const DiffXLogo: React.FC<{ className?: string }> = ({ className = 'w-4 h
 
 export const MDiffLogo = DiffXLogo;
 
-export type NavigationTab = 'folder' | 'text' | 'structured' | 'home' | 'settings';
+export type NavigationTab = 'folder' | 'text' | 'structured' | 'checker' | 'home' | 'settings';
 
 export interface HeaderProps {
   activeTab: NavigationTab;
@@ -79,6 +80,7 @@ export interface HeaderProps {
   onResetZoom?: () => void;
   updateAvailable?: boolean;
   onOpenUpdates?: () => void;
+  onOpenFeedback?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -99,6 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
   onResetZoom,
   updateAvailable = false,
   onOpenUpdates,
+  onOpenFeedback,
 }) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const menuBarRef = useRef<HTMLDivElement>(null);
@@ -118,6 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
     folder: 'Folder Compare',
     text: 'Text Compare',
     structured: 'Config & XML',
+    checker: 'YAML & JSON Checker',
     home: 'Sessions',
     settings: 'Preferences',
   };
@@ -150,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
               mDiff
             </span>
             <span className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-              v10.1
+              v10.5
             </span>
             <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-normal">
               • {tabLabels[activeTab]}
@@ -541,9 +545,19 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </button>
 
+                <button
+                  onClick={() => handleAction(() => onOpenFeedback?.())}
+                  className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
+                >
+                  <span className="flex items-center space-x-2">
+                    <MessageSquarePlus className="w-3.5 h-3.5 text-indigo-500" />
+                    <span>Report Issue / Feedback to Developer...</span>
+                  </span>
+                </button>
+
                 <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
                 <div className="px-3 py-1.5 text-[11px] text-neutral-500">
-                  mDiff Comparison Suite v10.1<br />
+                  mDiff Comparison Suite v10.5<br />
                   Mavenir Internal Release • Developed by im_arg
                 </div>
               </div>

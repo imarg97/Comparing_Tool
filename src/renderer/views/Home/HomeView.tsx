@@ -194,7 +194,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex-1 bg-white dark:bg-black overflow-y-auto flex flex-col items-center justify-center p-6">
           <div className="max-w-3xl w-full">
             {/* Grid of 5 Beyond Compare Comparison Launchers */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 justify-items-center mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 justify-items-center mb-6">
               {/* 1. Folder Compare */}
               <div
                 onClick={() => onNavigate('folder', { fresh: true })}
@@ -298,6 +298,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   CSV, TSV & tabular diffs
                 </span>
               </div>
+
+              {/* 6. YAML & JSON Checker (Single-Screen Validator) */}
+              <div
+                onClick={() => onNavigate('checker', { fresh: true })}
+                className="group flex flex-col items-center cursor-pointer p-3 rounded-lg hover:bg-[#f0f7ff] dark:hover:bg-neutral-900 border border-transparent hover:border-indigo-300 dark:hover:border-indigo-900/60 transition w-full"
+              >
+                <div className="relative w-16 h-16 mb-2 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 rounded-full bg-indigo-600 shadow-md border border-indigo-500 flex items-center justify-center text-white font-mono font-bold text-sm">
+                    -Y-
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 text-center">
+                  YAML &amp; JSON Checker
+                </span>
+                <span className="text-[10px] text-neutral-400 text-center mt-1">
+                  Single-screen syntax &amp; indent validator
+                </span>
+              </div>
             </div>
 
             {/* Quick Helper Text */}
@@ -343,7 +361,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
             <div>
               <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 text-sky-400 dark:text-sky-300">
-                MDIFF SUITE v10.1
+                MDIFF SUITE v10.5
               </div>
               <div className="text-[11px] text-slate-300 dark:text-neutral-400 leading-tight">
                 Designed for high-performance file, folder, and configuration comparison.
