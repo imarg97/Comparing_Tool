@@ -20,9 +20,10 @@
   - **Click-to-Jump**: Clicking any error in the diagnostic drawer scrolls and focuses the editor directly on the offending line.
   - **Beyond Compare Typography & Light/Dark Parity**: Uses crisp `Consolas` medium-bold (`500`) rendering with full syntax token contrast in both Light and Dark modes, `Ctrl/Cmd +` / `Ctrl/Cmd -` / `Ctrl/Cmd + 0` zoom scaling, and a compact single-row toolbar with **Open File / Drag & Drop**, **Format / Indentation**, **Copy**, and **Clear**, opening as its own closeable session tab.
 
-### B. Help → Report Issue / Feedback to Developer
-- **Direct Email Reporting**: Added **Help → Report Issue / Feedback to Developer...** pre-addressed by default to **`anurag.nair@mavenir.com`** with an optional **Additional Recipients (CC)** field (e.g. `xxxxxx.xxxxxx@mavenir.com`), so users can send bug reports or improvement requests via email instead of cluttering Teams chat.
-- **Instant Screenshot Paste (`Ctrl+V`)**: Users can press `Ctrl+V` (or attach an image file) inside the modal to preview a screenshot, then click **Send via Email** to open a pre-filled `mailto:` draft (with `v10.5` version, OS metadata, and clipboard-copied screenshot ready to paste).
+### B. Instant Zero-Reload Tab Caching & Memory Optimization
+- **Persistent In-Memory Workspaces**: **Folder Compare**, **Text Compare**, **Config & XML**, and **YAML & JSON Checker** remain cached in memory while their session tabs are open, so switching between tabs is instantaneous with zero file reloading or re-diffing. Closing a tab (`×`) immediately unmounts it and frees its Monaco models from RAM.
+- **YAML / JSON / XML Checker History**: Opened/dropped files and editor contents persist in `localStorage` and appear in **Recent Comparisons** on the Home Dashboard.
+- **Enterprise Air-Gapped Compliance**: In-app email reporting is disabled in this v10.5 enterprise build so zero mail/COM permissions are required.
 
 ### C. Core Stability & Update Experience (Carried Forward)
 - **Startup & Same-Version Build Update Detection**: Automatically checks `http://10.10.84.22:8097/version.json` on launch (comparing both `version` and `buildId` timestamp so re-uploads of `v10.5` also trigger updates), supports **Don't show again for this build**, and keeps a green indicator dot in the **Help** menu when an update is pending.

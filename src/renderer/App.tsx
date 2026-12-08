@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import * as monaco from 'monaco-editor';
 import { Header, NavigationTab } from './components/Header.js';
 import { StatusBar } from './components/StatusBar.js';
 import { ConfirmModal, ConfirmModalConfig } from './components/ConfirmModal.js';
@@ -363,6 +364,13 @@ export const App: React.FC = () => {
     }
   };
 
+  // Sync global Monaco theme when switching between standard diff views and Syntax Checker
+  useEffect(() => {
+    if (activeTab === 'text' || activeTab === 'structured') {
+      monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');
+    }
+  }, [activeTab, theme]);
+
   // Automatically record Recent Comparisons whenever both sides are populated (avoids stale closure on simultaneous drop/paste)
   useEffect(() => {
     if (folderLeftPath && folderRightPath) {
@@ -709,43 +717,45 @@ export const App: React.FC = () => {
           />
         </div>
 
-        {activeTab === 'text' && (
-          <TextCompareView
-            leftPath={textLeftPath}
-            rightPath={textRightPath}
-            theme={theme}
-            onSetLeftPath={(path) => {
-              setTextLeftPath(path);
-              if (path && textRightPath) addRecent('text', path, textRightPath);
-            }}
-            onSetRightPath={(path) => {
-              setTextRightPath(path);
-              if (textLeftPath && path) addRecent('text', textLeftPath, path);
-            }}
-            onNavigateHome={() => setActiveTab('home')}
-            onRequestConfirm={(cfg) => setConfirmConfig(cfg)}
-            onUpdateStatus={handleUpdateStatus}
-            onFileStatusChange={handleFileComparisonStatusChange}
-          />
+        {/* Persistent Text Compare Workspace (kept in memory while tab is open; freed on tab close) */}
+        {sessionTabs.some((t) => t.type === 'text') && (
+          <div className={`flex-1 flex flex-col min-h-0 ${activeTab === 'text' ? '' : 'hidden'}`}>
+            <TextCompareView
+              leftPath={textLeftPath}
+              rightPath={textRightPath}
+              theme={theme}
+              onSetLeftPath={(path) => {
+                setTextLeftPath(path);
+              }}
+              onSetRightPath={(path) => {
+                setTextRightPath(path);
+              }}
+              onNavigateHome={() => setActiveTab('home')}
+              onRequestConfirm={(cfg) => setConfirmConfig(cfg)}
+              onUpdateStatus={handleUpdateStatus}
+              onFileStatusChange={handleFileComparisonStatusChange}
+            />
+          </div>
         )}
 
-        {activeTab === 'structured' && (
-          <StructuredCompareView
-            leftPath={structuredLeftPath}
-            rightPath={structuredRightPath}
-            theme={theme}
-            onSetLeftPath={(path) => {
-              setStructuredLeftPath(path);
-              if (path && structuredRightPath) addRecent('structured', path, structuredRightPath);
-            }}
-            onSetRightPath={(path) => {
-              setStructuredRightPath(path);
-              if (structuredLeftPath && path) addRecent('structured', structuredLeftPath, path);
-            }}
-            onNavigateHome={() => setActiveTab('home')}
-            onRequestConfirm={(cfg) => setConfirmConfig(cfg)}
-            onUpdateStatus={handleUpdateStatus}
-          />
+        {/* Persistent Config & XML Workspace (kept in memory while tab is open; freed on tab close) */}
+        {sessionTabs.some((t) => t.type === 'structured') && (
+          <div className={`flex-1 flex flex-col min-h-0 ${activeTab === 'structured' ? '' : 'hidden'}`}>
+            <StructuredCompareView
+              leftPath={structuredLeftPath}
+              rightPath={structuredRightPath}
+              theme={theme}
+              onSetLeftPath={(path) => {
+                setStructuredLeftPath(path);
+              }}
+              onSetRightPath={(path) => {
+                setStructuredRightPath(path);
+              }}
+              onNavigateHome={() => setActiveTab('home')}
+              onRequestConfirm={(cfg) => setConfirmConfig(cfg)}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </div>
         )}
 
         {activeTab === 'home' && (
@@ -842,8 +852,8 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Developer Issue / Feedback Modal (omitted in no-feedback builds) */}
-      {import.meta.env.VITE_ENABLE_FEEDBACK !== 'false' && (
+      {/* Developer Issue / Feedback Modal (disabled by default for enterprise release) */}
+      {import.meta.env.VITE_ENABLE_FEEDBACK === 'true' && (
         <FeedbackModal
           isOpen={feedbackModalOpen}
           onClose={() => setFeedbackModalOpen(false)}

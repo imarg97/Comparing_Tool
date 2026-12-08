@@ -320,6 +320,12 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
     });
   }, [openFileRequest]);
 
+  useEffect(() => {
+    if (isActive && monacoRef.current) {
+      monacoRef.current.editor.setTheme('yamlchecker-dark');
+    }
+  }, [isActive]);
+
   const handleEditorMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;

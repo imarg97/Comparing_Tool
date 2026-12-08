@@ -42,10 +42,10 @@ version_manifest = {
     'downloadUrl': f'http://10.10.84.22:8097/downloads/mDiff-Setup-{pkg_version}.exe',
     'portableUrl': 'http://10.10.84.22:8097/downloads/mDiff-windows-x64.zip',
     'releaseNotes': (
-        f'mDiff v{pkg_version} Syntax Checker & Feedback Release:\n'
-        '- New Single-Screen YAML, JSON & XML Syntax Checker (indentation, brackets, line/col jump, pretty format)\n'
-        '- Help -> Report Issue / Feedback to Developer (Ctrl+V screenshot paste + direct email draft)\n'
-        '- Startup update notification with "Don\'t show again" & Help menu green dot indicator\n'
+        f'mDiff v{pkg_version} Enterprise Edition:\n'
+        '- New Single-Screen YAML, JSON & XML Syntax Checker (dark-slate editor, indentation, line/col jump, pretty format)\n'
+        '- Instant zero-reload tab caching across Folder, Text, Config & XML, and Syntax Checker (frees RAM on tab close)\n'
+        '- Startup & same-version buildId update detection with Help menu green dot indicator\n'
         '- Beyond Compare gutter, overview map, and high-speed virtualized diffing preserved'
     ),
 }

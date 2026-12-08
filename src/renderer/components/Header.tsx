@@ -545,7 +545,7 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </button>
 
-                {import.meta.env.VITE_ENABLE_FEEDBACK !== 'false' && (
+                {import.meta.env.VITE_ENABLE_FEEDBACK === 'true' && (
                   <button
                     onClick={() => handleAction(() => onOpenFeedback?.())}
                     className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"

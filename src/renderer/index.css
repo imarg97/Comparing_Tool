@@ -117,15 +117,22 @@
 /* Syntax Checker: preserve Monaco token colors in both light & dark modes,
    use Beyond Compare's slightly-bold Consolas weight (500), and allow Ctrl/Cmd zoom */
 .syntax-checker-editor .monaco-editor,
+.syntax-checker-editor .monaco-editor-background,
+.syntax-checker-editor .monaco-editor .margin,
 .syntax-checker-editor .monaco-editor .view-line,
 .syntax-checker-editor .monaco-editor .view-lines,
 .syntax-checker-editor .monaco-editor .lines-content,
-.syntax-checker-editor .monaco-editor .margin,
 .syntax-checker-editor .monaco-editor .line-numbers {
   font-family: 'Consolas', 'Lucida Console', 'Courier New', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, monospace !important;
   font-size: var(--checker-font-size, 14px);
   line-height: var(--checker-line-height, 22px);
   font-weight: 500 !important;
+}
+
+.syntax-checker-editor .monaco-editor,
+.syntax-checker-editor .monaco-editor-background,
+.syntax-checker-editor .monaco-editor .margin {
+  background-color: #263238 !important;
 }
 
 .syntax-checker-editor .monaco-editor .view-line span,
