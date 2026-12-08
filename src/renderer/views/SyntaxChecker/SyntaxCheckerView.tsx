@@ -31,8 +31,6 @@ interface SyntaxCheckerViewProps {
   openFileRequest?: { path: string; mode?: CheckerMode; seq: number } | null;
 }
 
-const CHECKER_STATE_KEY = 'mdiff_checker_state';
-
 const MODE_META: Record<
   CheckerMode,
   {
@@ -156,58 +154,20 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   onRecordRecent,
   openFileRequest,
 }) => {
-  const [mode, setMode] = useState<CheckerMode>(() => {
-    try {
-      const saved = localStorage.getItem(CHECKER_STATE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.mode === 'yaml' || parsed.mode === 'json' || parsed.mode === 'xml') {
-          return parsed.mode;
-        }
-      }
-    } catch {
-      // ignore
-    }
-    return 'yaml';
-  });
-  const [content, setContent] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem(CHECKER_STATE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.content === 'string') return parsed.content;
-      }
-    } catch {
-      // ignore
-    }
-    return '';
-  });
+  const [mode, setMode] = useState<CheckerMode>('yaml');
+  const [content, setContent] = useState<string>('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formatError, setFormatError] = useState<string | null>(null);
-  const [loadedFileName, setLoadedFileName] = useState<string | null>(() => {
-    try {
-      const saved = localStorage.getItem(CHECKER_STATE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.loadedFileName === 'string') return parsed.loadedFileName;
-      }
-    } catch {
-      // ignore
-    }
-    return null;
-  });
+  const [loadedFileName, setLoadedFileName] = useState<string | null>(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        CHECKER_STATE_KEY,
-        JSON.stringify({ mode, content, loadedFileName }),
-      );
+      localStorage.removeItem('mdiff_checker_state');
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
-  }, [mode, content, loadedFileName]);
+  }, []);
   const [isDragging, setIsDragging] = useState(false);
   const [resultMinimized, setResultMinimized] = useState(false);
 

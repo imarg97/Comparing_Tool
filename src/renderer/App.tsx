@@ -768,17 +768,19 @@ export const App: React.FC = () => {
           />
         )}
 
-        {/* Persistent YAML & JSON Checker Workspace (Kept in memory across tab switches) */}
-        <div className={`flex-1 flex flex-col min-h-0 ${activeTab === 'checker' ? '' : 'hidden'}`}>
-          <SyntaxCheckerView
-            onGoHome={() => setActiveTab('home')}
-            onUpdateStatus={handleUpdateStatus}
-            zoomLevel={zoomLevel}
-            isActive={activeTab === 'checker'}
-            onRecordRecent={(pathOrName, modeLabel) => addRecent('checker', pathOrName, modeLabel)}
-            openFileRequest={checkerOpenRequest}
-          />
-        </div>
+        {/* Persistent YAML & JSON Checker Workspace (kept in memory while tab is open; freed on tab close or app exit) */}
+        {sessionTabs.some((t) => t.type === 'checker') && (
+          <div className={`flex-1 flex flex-col min-h-0 ${activeTab === 'checker' ? '' : 'hidden'}`}>
+            <SyntaxCheckerView
+              onGoHome={() => setActiveTab('home')}
+              onUpdateStatus={handleUpdateStatus}
+              zoomLevel={zoomLevel}
+              isActive={activeTab === 'checker'}
+              onRecordRecent={(pathOrName, modeLabel) => addRecent('checker', pathOrName, modeLabel)}
+              openFileRequest={checkerOpenRequest}
+            />
+          </div>
+        )}
 
         {activeTab === 'settings' && (
           <SettingsView
