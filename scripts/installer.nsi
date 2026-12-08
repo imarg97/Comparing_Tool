@@ -49,11 +49,13 @@ VIAddVersionKey "FileVersion" "10.5.0.0"
 VIAddVersionKey "ProductVersion" "10.5.0.0"
 
 Section "MainSection" SecMain
-    ; Close any running mDiff.exe instance so Windows does not lock .pak / .exe files during upgrade
-    nsExec::Exec 'taskkill /F /IM mDiff.exe'
-    Sleep 800
+    ; Close any running mDiff.exe process tree so Windows does not lock .pak / app.asar / .exe files during upgrade
+    nsExec::Exec 'taskkill /F /T /IM mDiff.exe'
+    Sleep 1200
 
     SetOutPath "$INSTDIR"
+    SetOverwrite on
+    RMDir /r "$INSTDIR\resources"
     
     ; Copy all unpacked production files recursively
     File /r "${SRCDIR}/*.*"
