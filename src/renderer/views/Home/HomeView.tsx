@@ -139,11 +139,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         key={item.id}
                         onClick={() => onOpenRecent(item)}
                         className="group flex items-center justify-between px-2 py-1 rounded cursor-pointer hover:bg-blue-50 dark:hover:bg-neutral-900 text-neutral-700 dark:text-neutral-300"
-                        title={`${item.leftPath} ↔ ${item.rightPath}`}
+                        title={
+                          item.type === 'checker'
+                            ? `${item.leftPath} (${item.rightPath})`
+                            : `${item.leftPath} ↔ ${item.rightPath}`
+                        }
                       >
                         <span className="truncate text-[11px] font-mono">
-                          {item.leftPath.split('/').pop() || 'Left'} ↔{' '}
-                          {item.rightPath.split('/').pop() || 'Right'}
+                          {item.type === 'checker'
+                            ? `${item.leftPath.split(/[/\\]/).pop() || 'Snippet'} (${item.rightPath})`
+                            : `${item.leftPath.split(/[/\\]/).pop() || 'Left'} ↔ ${item.rightPath.split(/[/\\]/).pop() || 'Right'}`}
                         </span>
                       </div>
                     ))

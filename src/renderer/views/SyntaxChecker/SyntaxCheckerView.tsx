@@ -26,7 +26,12 @@ interface SyntaxCheckerViewProps {
   onGoHome: () => void;
   onUpdateStatus: (text: string, count?: number, durationMs?: number) => void;
   zoomLevel?: number;
+  isActive?: boolean;
+  onRecordRecent?: (filePathOrName: string, modeLabel: string) => void;
+  openFileRequest?: { path: string; mode?: CheckerMode; seq: number } | null;
 }
+
+const CHECKER_STATE_KEY = 'mdiff_checker_state';
 
 const MODE_META: Record<
   CheckerMode,
@@ -147,13 +152,62 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   onGoHome,
   onUpdateStatus,
   zoomLevel = 100,
+  isActive = true,
+  onRecordRecent,
+  openFileRequest,
 }) => {
-  const [mode, setMode] = useState<CheckerMode>('yaml');
-  const [content, setContent] = useState<string>('');
+  const [mode, setMode] = useState<CheckerMode>(() => {
+    try {
+      const saved = localStorage.getItem(CHECKER_STATE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.mode === 'yaml' || parsed.mode === 'json' || parsed.mode === 'xml') {
+          return parsed.mode;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return 'yaml';
+  });
+  const [content, setContent] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(CHECKER_STATE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.content === 'string') return parsed.content;
+      }
+    } catch {
+      // ignore
+    }
+    return '';
+  });
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formatError, setFormatError] = useState<string | null>(null);
-  const [loadedFileName, setLoadedFileName] = useState<string | null>(null);
+  const [loadedFileName, setLoadedFileName] = useState<string | null>(() => {
+    try {
+      const saved = localStorage.getItem(CHECKER_STATE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.loadedFileName === 'string') return parsed.loadedFileName;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CHECKER_STATE_KEY,
+        JSON.stringify({ mode, content, loadedFileName }),
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [mode, content, loadedFileName]);
   const [isDragging, setIsDragging] = useState(false);
   const [resultMinimized, setResultMinimized] = useState(false);
 
@@ -239,6 +293,7 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
   }, [validation]);
 
   useEffect(() => {
+    if (!isActive) return;
     if (validation.isEmpty) {
       onUpdateStatus(`${MODE_META[mode].label} ready`);
     } else if (validation.valid) {
@@ -249,7 +304,21 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
         validation.errors.length,
       );
     }
-  }, [validation, mode, onUpdateStatus]);
+  }, [validation, mode, onUpdateStatus, isActive]);
+
+  useEffect(() => {
+    if (!openFileRequest?.path || !window.diffxAPI?.readFile) return;
+    window.diffxAPI.readFile(openFileRequest.path).then((res) => {
+      if (typeof res.content === 'string') {
+        const base = openFileRequest.path.split(/[/\\]/).pop() || openFileRequest.path;
+        const detected = openFileRequest.mode || detectModeFromFilename(base);
+        if (detected) setMode(detected);
+        setLoadedFileName(base);
+        setFormatError(null);
+        setContent(res.content);
+      }
+    });
+  }, [openFileRequest]);
 
   const handleEditorMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
@@ -294,27 +363,33 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
     return null;
   };
 
-  const loadFileObject = useCallback(async (file: File) => {
-    let text = '';
-    const electronPath = window.diffxAPI?.getPathForFile?.(file);
-    if (electronPath && window.diffxAPI?.readFile) {
-      const res = await window.diffxAPI.readFile(electronPath);
-      if (typeof res.content === 'string') {
-        text = res.content;
+  const loadFileObject = useCallback(
+    async (file: File) => {
+      let text = '';
+      const electronPath = window.diffxAPI?.getPathForFile?.(file);
+      if (electronPath && window.diffxAPI?.readFile) {
+        const res = await window.diffxAPI.readFile(electronPath);
+        if (typeof res.content === 'string') {
+          text = res.content;
+        }
       }
-    }
-    if (!text) {
-      text = await file.text();
-    }
-    const detected = detectModeFromFilename(file.name);
-    if (detected) setMode(detected);
-    setLoadedFileName(file.name);
-    setFormatError(null);
-    setContent(text);
-  }, []);
+      if (!text) {
+        text = await file.text();
+      }
+      const detected = detectModeFromFilename(file.name);
+      const nextMode = detected || mode;
+      if (detected) setMode(detected);
+      setLoadedFileName(file.name);
+      setFormatError(null);
+      setContent(text);
+      onRecordRecent?.(electronPath || file.name, MODE_META[nextMode].label);
+    },
+    [mode, onRecordRecent],
+  );
 
   // Native window-level capture drag-and-drop so first launch never shows forbidden cursor over Monaco
   useEffect(() => {
+    if (!isActive) return;
     const onWinDragEnter = (e: DragEvent) => {
       if (e.dataTransfer?.types?.includes('Files')) {
         e.preventDefault();
@@ -354,7 +429,7 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
       window.removeEventListener('dragleave', onWinDragLeave, { capture: true });
       window.removeEventListener('drop', onWinDrop, { capture: true });
     };
-  }, [loadFileObject]);
+  }, [loadFileObject, isActive]);
 
   const handleBrowse = async () => {
     if (window.diffxAPI?.selectFile && window.diffxAPI?.readFile) {
@@ -364,10 +439,12 @@ export const SyntaxCheckerView: React.FC<SyntaxCheckerViewProps> = ({
         if (typeof res.content === 'string') {
           const base = filePath.split(/[/\\]/).pop() || filePath;
           const detected = detectModeFromFilename(base);
+          const nextMode = detected || mode;
           if (detected) setMode(detected);
           setLoadedFileName(base);
           setFormatError(null);
           setContent(res.content);
+          onRecordRecent?.(filePath, MODE_META[nextMode].label);
         }
       }
       return;

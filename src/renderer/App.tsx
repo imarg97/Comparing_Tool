@@ -81,6 +81,11 @@ export const App: React.FC = () => {
   const [textRightPath, setTextRightPath] = useState('');
   const [structuredLeftPath, setStructuredLeftPath] = useState('');
   const [structuredRightPath, setStructuredRightPath] = useState('');
+  const [checkerOpenRequest, setCheckerOpenRequest] = useState<{
+    path: string;
+    mode?: 'yaml' | 'json' | 'xml';
+    seq: number;
+  } | null>(null);
 
   // Status Bar State
   const [statusText, setStatusText] = useState('mDiff Ready');
@@ -294,7 +299,11 @@ export const App: React.FC = () => {
     }
   }, [recentList, settings.enableHistory]);
 
-  const addRecent = (type: 'folder' | 'text' | 'structured', left: string, right: string) => {
+  const addRecent = (
+    type: 'folder' | 'text' | 'structured' | 'checker',
+    left: string,
+    right: string,
+  ) => {
     if (!settings.enableHistory || !left || !right) return;
     setRecentList((prev) => {
       const filtered = prev.filter(
@@ -328,6 +337,16 @@ export const App: React.FC = () => {
       setTextRightPath(item.rightPath);
       setActiveTab('text');
       handleOpenInTextCompare(item.leftPath, item.rightPath);
+    } else if (item.type === 'checker') {
+      const modeHint: 'yaml' | 'json' | 'xml' | undefined = item.rightPath
+        .toLowerCase()
+        .includes('json')
+        ? 'json'
+        : item.rightPath.toLowerCase().includes('xml')
+          ? 'xml'
+          : 'yaml';
+      setCheckerOpenRequest({ path: item.leftPath, mode: modeHint, seq: Date.now() });
+      handleSelectTab('checker');
     } else {
       setStructuredLeftPath(item.leftPath);
       setStructuredRightPath(item.rightPath);
@@ -739,13 +758,17 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeTab === 'checker' && (
+        {/* Persistent YAML & JSON Checker Workspace (Kept in memory across tab switches) */}
+        <div className={`flex-1 flex flex-col min-h-0 ${activeTab === 'checker' ? '' : 'hidden'}`}>
           <SyntaxCheckerView
             onGoHome={() => setActiveTab('home')}
             onUpdateStatus={handleUpdateStatus}
             zoomLevel={zoomLevel}
+            isActive={activeTab === 'checker'}
+            onRecordRecent={(pathOrName, modeLabel) => addRecent('checker', pathOrName, modeLabel)}
+            openFileRequest={checkerOpenRequest}
           />
-        )}
+        </div>
 
         {activeTab === 'settings' && (
           <SettingsView
@@ -819,12 +842,14 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Developer Issue / Feedback Modal */}
-      <FeedbackModal
-        isOpen={feedbackModalOpen}
-        onClose={() => setFeedbackModalOpen(false)}
-        appVersion="10.5"
-      />
+      {/* Developer Issue / Feedback Modal (omitted in no-feedback builds) */}
+      {import.meta.env.VITE_ENABLE_FEEDBACK !== 'false' && (
+        <FeedbackModal
+          isOpen={feedbackModalOpen}
+          onClose={() => setFeedbackModalOpen(false)}
+          appVersion="10.5"
+        />
+      )}
     </div>
   );
 };

@@ -134,45 +134,23 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const buildHtmlEmailBody = () => {
     const platform =
       typeof navigator !== 'undefined' ? navigator.platform || 'Desktop/Web' : 'Desktop/Web';
-    const timestamp = new Date().toLocaleString();
-    const badgeColor =
-      category === 'Bug / Error'
-        ? '#dc2626'
-        : category === 'Improvement / Feature'
-          ? '#4f46e5'
-          : '#0284c7';
 
     return `
-      <div style="font-family:Segoe UI,Arial,sans-serif;max-width:680px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;color:#0f172a;">
-        <div style="background:#1e293b;color:#ffffff;padding:14px 20px;">
-          <div style="font-size:16px;font-weight:700;">mDiff v${escapeHtml(appVersion)} — User Feedback Report</div>
-          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Submitted: ${escapeHtml(timestamp)}</div>
+      <div style="font-family:Segoe UI,Calibri,Arial,sans-serif;font-size:13.5px;color:#1e293b;line-height:1.55;max-width:640px;">
+        <p style="margin:0 0 12px 0;">
+          <strong>mDiff v${escapeHtml(appVersion)}</strong> (${escapeHtml(platform)}) &mdash; <strong>${escapeHtml(category)}</strong>
+        </p>
+        <p style="margin:0 0 10px 0;">
+          <strong>Summary:</strong> ${escapeHtml(summary.trim() || 'User Feedback')}
+        </p>
+        <div style="margin:0 0 14px 0;padding:10px 12px;background:#f8fafc;border-left:3px solid #4f46e5;">
+          ${escapeHtml(details.trim() || '(No additional details provided)')}
         </div>
-        <div style="padding:18px 20px;background:#ffffff;">
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
-            <tr>
-              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;width:140px;">Category</td>
-              <td style="padding:6px 10px;border:1px solid #e2e8f0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:${badgeColor};color:#ffffff;font-weight:700;font-size:12px;">${escapeHtml(category)}</span></td>
-            </tr>
-            <tr>
-              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;">Summary</td>
-              <td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:700;">${escapeHtml(summary.trim() || 'User Feedback')}</td>
-            </tr>
-            <tr>
-              <td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;">App Version</td>
-              <td style="padding:6px 10px;border:1px solid #e2e8f0;"><b>mDiff v${escapeHtml(appVersion)}</b> (${escapeHtml(platform)})</td>
-            </tr>
-          </table>
-          <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;text-transform:uppercase;">Issue / Improvement Details</div>
-          <div style="padding:12px 14px;background:#f8fafc;border-left:4px solid #4f46e5;border-radius:4px;font-size:13px;line-height:1.5;">
-            ${escapeHtml(details.trim() || '(No additional details provided)')}
-          </div>
-          ${
-            screenshotDataUrl
-              ? `<div style="margin-top:16px;"><div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">ATTACHED SCREENSHOT</div><img src="__MDIFF_CID_SCREENSHOT__" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;" /></div>`
-              : ''
-          }
-        </div>
+        ${
+          screenshotDataUrl
+            ? `<div style="margin-top:12px;"><img src="__MDIFF_CID_SCREENSHOT__" style="max-width:100%;border:1px solid #cbd5e1;border-radius:4px;" /></div>`
+            : ''
+        }
       </div>
     `;
   };

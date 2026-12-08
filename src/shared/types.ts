@@ -162,7 +162,7 @@ export interface StructuredDiffResult {
 
 export interface RecentComparison {
   id: string;
-  type: 'folder' | 'text' | 'structured';
+  type: 'folder' | 'text' | 'structured' | 'checker';
   leftPath: string;
   rightPath: string;
   timestamp: number;

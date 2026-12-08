@@ -545,15 +545,17 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </button>
 
-                <button
-                  onClick={() => handleAction(() => onOpenFeedback?.())}
-                  className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
-                >
-                  <span className="flex items-center space-x-2">
-                    <MessageSquarePlus className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>Report Issue / Feedback to Developer...</span>
-                  </span>
-                </button>
+                {import.meta.env.VITE_ENABLE_FEEDBACK !== 'false' && (
+                  <button
+                    onClick={() => handleAction(() => onOpenFeedback?.())}
+                    className="w-full text-left px-3 py-1.5 hover:bg-blue-600 hover:text-white flex items-center justify-between"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <MessageSquarePlus className="w-3.5 h-3.5 text-indigo-500" />
+                      <span>Report Issue / Feedback to Developer...</span>
+                    </span>
+                  </button>
+                )}
 
                 <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
                 <div className="px-3 py-1.5 text-[11px] text-neutral-500">
